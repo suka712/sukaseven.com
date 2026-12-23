@@ -98,7 +98,13 @@ export const GridLayout = ({
   const [leftWidth, setLeftWidth] = useState(268);
   const [viewportWidth, setViewportWidth] = useState(1440);
   const [dragging, setDragging] = useState(false);
+  const [bootComplete, setBootComplete] = useState(false);
   const isResizing = useRef(false);
+
+  useEffect(() => {
+    const timer = setTimeout(() => setBootComplete(true), 5500);
+    return () => clearTimeout(timer);
+  }, []);
 
   useEffect(() => {
     const update = () => setViewportWidth(window.innerWidth);
@@ -195,7 +201,7 @@ export const GridLayout = ({
             onExpand={() => onToggleSection("left")}
           />
         ) : (
-          <div className="h-full flex flex-col gap-4 min-h-0 rail-fade-in">
+          <div className={`h-full flex flex-col gap-4 min-h-0 ${bootComplete ? "rail-fade-in" : ""}`}>
             {/* Top row: outer collapse key + OS telemetry strip */}
             <div className="h-11 flex items-center gap-2.5 shrink-0">
               <button
@@ -210,23 +216,38 @@ export const GridLayout = ({
               <div className="flex-1 min-w-0">{osStats}</div>
             </div>
 
-            <div className="deck-tile flex-1 min-h-0">
+            <div
+              className={`deck-tile flex-1 min-h-0 ${bootComplete ? "" : "card-enter"}`}
+              style={bootComplete ? undefined : { animationDelay: "1000ms" }}
+            >
               <div className="overflow-hidden h-full deck-inner">{leftFileTree}</div>
             </div>
 
-            <div className="deck-tile shrink-0">
+            <div
+              className={`deck-tile shrink-0 ${bootComplete ? "" : "card-enter"}`}
+              style={bootComplete ? undefined : { animationDelay: "1800ms" }}
+            >
               <div className="overflow-hidden deck-inner">{leftDiff}</div>
             </div>
 
-            <div className="deck-tile shrink-0">
+            <div
+              className={`deck-tile shrink-0 ${bootComplete ? "" : "card-enter"}`}
+              style={bootComplete ? undefined : { animationDelay: "2600ms" }}
+            >
               <div className="overflow-hidden deck-inner">{leftListening}</div>
             </div>
 
-            <div className="deck-tile shrink-0">
+            <div
+              className={`deck-tile shrink-0 ${bootComplete ? "" : "card-enter"}`}
+              style={bootComplete ? undefined : { animationDelay: "3000ms" }}
+            >
               <div className="overflow-hidden deck-inner">{leftLinks}</div>
             </div>
 
-            <div className={`deck-tile shrink-0 ${bottomBarHeight}`}>
+            <div
+              className={`deck-tile shrink-0 ${bottomBarHeight} ${bootComplete ? "" : "card-enter"}`}
+              style={bootComplete ? undefined : { animationDelay: "4000ms" }}
+            >
               <div className="overflow-hidden h-full deck-inner">{healthPanel}</div>
             </div>
           </div>
@@ -244,7 +265,7 @@ export const GridLayout = ({
       </aside>
 
       {/* ── Center Row 1: Unified Full-Width Top Navigation Bar ── */}
-      <header className="h-11 min-w-0 deck-enter">{tabs}</header>
+      <header className="h-11 min-w-0">{tabs}</header>
 
       {/* ── Right Rail (Rows 1–3, full height — mirrors Left) ─── */}
       <aside className="row-span-3 min-h-0 min-w-0">
@@ -255,7 +276,7 @@ export const GridLayout = ({
             onExpand={() => onToggleSection("right")}
           />
         ) : (
-          <div className="h-full flex flex-col gap-4 min-h-0 rail-fade-in">
+          <div className={`h-full flex flex-col gap-4 min-h-0 ${bootComplete ? "rail-fade-in" : ""}`}>
             {/* Top row: Last Active strip + outer collapse key (exact mirror of Left) */}
             <div className="h-11 flex items-center gap-2.5 shrink-0">
               <div className="flex-1 min-w-0">{lastActive}</div>
@@ -270,23 +291,38 @@ export const GridLayout = ({
               </button>
             </div>
 
-            <div className="deck-tile shrink-0">
+            <div
+              className={`deck-tile shrink-0 ${bootComplete ? "" : "card-enter"}`}
+              style={bootComplete ? undefined : { animationDelay: "1000ms" }}
+            >
               <div className="overflow-hidden deck-inner">{rightLogin}</div>
             </div>
 
-            <div className="deck-tile flex-1 min-h-0">
+            <div
+              className={`deck-tile flex-1 min-h-0 ${bootComplete ? "" : "card-enter"}`}
+              style={bootComplete ? undefined : { animationDelay: "2000ms" }}
+            >
               <div className="overflow-hidden h-full deck-inner">{rightTaskBoard}</div>
             </div>
 
-            <div className="deck-tile shrink-0">
+            <div
+              className={`deck-tile shrink-0 ${bootComplete ? "" : "card-enter"}`}
+              style={bootComplete ? undefined : { animationDelay: "3000ms" }}
+            >
               <div className="overflow-hidden deck-inner">{rightWeather}</div>
             </div>
 
-            <div className="deck-tile shrink-0">
+            <div
+              className={`deck-tile shrink-0 ${bootComplete ? "" : "card-enter"}`}
+              style={bootComplete ? undefined : { animationDelay: "4000ms" }}
+            >
               <div className="overflow-hidden deck-inner">{rightPing}</div>
             </div>
 
-            <div className={`deck-tile shrink-0 ${bottomBarHeight}`}>
+            <div
+              className={`deck-tile shrink-0 ${bottomBarHeight} ${bootComplete ? "" : "card-enter"}`}
+              style={bootComplete ? undefined : { animationDelay: "3000ms" }}
+            >
               <div className="overflow-hidden h-full deck-inner">{bottomGuide}</div>
             </div>
           </div>
@@ -294,19 +330,25 @@ export const GridLayout = ({
       </aside>
 
       {/* ── Center Row 2: Katana Anodized Hero Plate ───────────── */}
-      <main className="deck-tile-katana deck-enter min-h-0 min-w-0">
+      <main
+        className="deck-tile-katana card-enter min-h-0 min-w-0"
+        style={{ animationDelay: "5000ms" }}
+      >
         <div className="overflow-hidden h-full deck-inner">{central}</div>
       </main>
 
       {/* ── Center Row 3: Terminal + Contributions Modules ─────── */}
-      <section
-        className={`flex gap-4 min-w-0 ${bottomBarHeight} deck-enter`}
-        style={{ animationDelay: "60ms" }}
-      >
-        <div className="deck-tile w-[36%] min-w-[210px]">
+      <section className={`flex gap-4 min-w-0 ${bottomBarHeight}`}>
+        <div
+          className="deck-tile card-enter w-[36%] min-w-[210px]"
+          style={{ animationDelay: "1000ms" }}
+        >
           <div className="overflow-hidden h-full deck-inner">{navTerminal}</div>
         </div>
-        <div className="deck-tile flex-1 min-w-0">
+        <div
+          className="deck-tile card-enter flex-1 min-w-0"
+          style={{ animationDelay: "2000ms" }}
+        >
           <div className="overflow-hidden h-full deck-inner">{statsTerminal}</div>
         </div>
       </section>

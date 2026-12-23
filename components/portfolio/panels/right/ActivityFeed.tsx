@@ -99,9 +99,11 @@ export const ActivityFeed = () => {
             no recent activity
           </span>
         ) : (
-          <div className="relative pl-4 flex flex-col gap-3">
-            {/* Schematic CAD rail */}
-            <div className="absolute left-[4.5px] top-1.5 bottom-1.5 w-px bg-[#2a3347]" />
+          <div className="relative pl-[18px] flex flex-col gap-3">
+            {/* Precision-centered schematic rail with upward traveling light beam */}
+            <div className="pointer-events-none absolute left-[5px] -translate-x-1/2 top-[7px] bottom-2 w-px overflow-hidden timeline-rail">
+              <div className="w-full timeline-beam" />
+            </div>
 
             {items.map((item, i) => (
               <ActivityRow key={i} item={item} />
@@ -117,7 +119,7 @@ function ActivityRow({ item }: { item: ActivityItem }) {
   if (item.kind === "commit") {
     return (
       <div className="relative flex flex-col text-xs min-w-0">
-        <div className="absolute -left-[14px] top-1.5 size-[5px] rounded-full bg-[#8cb8f8] ring-2 ring-[#11141c]" />
+        <div className="absolute left-[-13px] -translate-x-1/2 top-[5px] size-[5px] rounded-full bg-[#82b0f2] ring-2 ring-[#0c0e14]" />
         <div className="flex items-center justify-between gap-2 font-mono text-[11px] min-w-0">
           <div className="flex items-center gap-1.5 min-w-0">
             <Code className="size-3 text-[#78a6eb] shrink-0" />
@@ -143,7 +145,7 @@ function ActivityRow({ item }: { item: ActivityItem }) {
       rel="noopener noreferrer"
       className="relative flex flex-col text-xs min-w-0 group"
     >
-      <div className="absolute -left-[14px] top-1.5 size-[5px] rounded-full bg-emerald-400 ring-2 ring-[#11141c]" />
+      <div className="absolute left-[-13px] -translate-x-1/2 top-[5px] size-[5px] rounded-full bg-emerald-400 ring-2 ring-[#0c0e14]" />
       <div className="flex items-center justify-between gap-2 font-mono text-[11px] min-w-0">
         <div className="flex items-center gap-1.5 min-w-0">
           <Music2 className="size-3 text-emerald-400 shrink-0" />

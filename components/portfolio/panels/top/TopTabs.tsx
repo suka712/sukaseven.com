@@ -1,8 +1,118 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import { ArrowUpRight } from "lucide-react";
 import { tabs } from "@/content/explorerLinks";
 import type { Tab } from "@/types/portfolio";
+
+// March 13, 2006 10:30:00.000 AM (UTC+7)
+const TZ_OFFSET_MS = 7 * 60 * 60 * 1000;
+const BIRTH_SHIFTED = new Date(Date.UTC(2006, 2, 13, 10, 30, 0, 0));
+
+function pad2(n: number) {
+  return String(n).padStart(2, "0");
+}
+
+function pad3(n: number) {
+  return String(n).padStart(3, "0");
+}
+
+function computeAgeParts(nowMs: number) {
+  const n = new Date(nowMs + TZ_OFFSET_MS);
+
+  let ms = n.getUTCMilliseconds() - BIRTH_SHIFTED.getUTCMilliseconds();
+  let sec = n.getUTCSeconds() - BIRTH_SHIFTED.getUTCSeconds();
+  let min = n.getUTCMinutes() - BIRTH_SHIFTED.getUTCMinutes();
+  let hrs = n.getUTCHours() - BIRTH_SHIFTED.getUTCHours();
+  let days = n.getUTCDate() - BIRTH_SHIFTED.getUTCDate();
+  let months = n.getUTCMonth() - BIRTH_SHIFTED.getUTCMonth();
+  let years = n.getUTCFullYear() - BIRTH_SHIFTED.getUTCFullYear();
+
+  if (ms < 0) {
+    ms += 1000;
+    sec -= 1;
+  }
+  if (sec < 0) {
+    sec += 60;
+    min -= 1;
+  }
+  if (min < 0) {
+    min += 60;
+    hrs -= 1;
+  }
+  if (hrs < 0) {
+    hrs += 24;
+    days -= 1;
+  }
+  if (days < 0) {
+    const prevMonthDays = new Date(
+      Date.UTC(n.getUTCFullYear(), n.getUTCMonth(), 0)
+    ).getUTCDate();
+    days += prevMonthDays;
+    months -= 1;
+  }
+  if (months < 0) {
+    months += 12;
+    years -= 1;
+  }
+
+  return { years, months, days, hrs, min, sec, ms };
+}
+
+function LiveAge() {
+  const mainRef = useRef<HTMLSpanElement>(null);
+  const msRef = useRef<HTMLSpanElement>(null);
+
+  useEffect(() => {
+    const update = () => {
+      const { years, months, days, hrs, min, sec, ms } = computeAgeParts(
+        Date.now()
+      );
+      if (mainRef.current) {
+        mainRef.current.textContent = `${years}y ${months}m ${days}d ${pad2(
+          hrs
+        )}:${pad2(min)}:${pad2(sec)}`;
+      }
+      if (msRef.current) {
+        msRef.current.textContent = `.${pad3(ms)}`;
+      }
+    };
+
+    update();
+
+    const reducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
+
+    if (reducedMotion) {
+      const id = window.setInterval(update, 1000);
+      return () => window.clearInterval(id);
+    }
+
+    let rafId = 0;
+    const loop = () => {
+      update();
+      rafId = window.requestAnimationFrame(loop);
+    };
+    rafId = window.requestAnimationFrame(loop);
+
+    return () => window.cancelAnimationFrame(rafId);
+  }, []);
+
+  return (
+    <div
+      title="Born March 13, 2006 at 10:30:00 AM (UTC+7)"
+      className="hidden md:flex items-center gap-1.5 px-2.5 text-[11px] font-mono tabular-nums shrink-0 select-none"
+    >
+      <span className="size-1.5 rounded-full bg-[#82b0f2] live-dot shrink-0" />
+      <span className="text-[#68758f]">aged</span>
+      <span ref={mainRef} className="text-[#c8d5ec]">
+        —
+      </span>
+      <span ref={msRef} className="text-[#82b0f2] -ml-1.5" />
+    </div>
+  );
+}
 
 export const TopTabs = () => {
   return (
@@ -16,11 +126,7 @@ export const TopTabs = () => {
         ))}
       </div>
 
-      {/* Subtle right-aligned workspace badge to keep the bar visually balanced */}
-      <div className="hidden md:flex items-center gap-1.5 px-2.5 text-[11px] font-mono text-[#68758f] shrink-0 select-none">
-        <span className="size-1.5 rounded-full bg-[#82b0f2] live-dot" />
-        <span>war-room</span>
-      </div>
+      <LiveAge />
     </nav>
   );
 };
