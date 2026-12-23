@@ -6,25 +6,27 @@ status: "live"
 
 ## hey, i'm khiem
 
-full-stack engineer based in taiwan. i build identity systems, real-time infrastructure, and the occasional dev tool that scratches my own itch.
+full-stack and systems engineer based in taiwan. i build identity infrastructure for ai agents, distributed systems in go, real-time web apps, and developer tools that scratch my own itch.
 
-this isn't a resume — it's a war room. everything you see is wired to real data: commits, service health, what i'm currently listening to.
+everything on this deck is wired to real telemetry — live service health, recent commits and diffs, coding stats, weather in chiayi, and what i'm currently listening to.
 
 ### what's shipping
 
-- **katanaid** — auth platform built on go + postgres. oauth2, sessions, the whole thing.
-- **caphne** — real-time collaboration. websockets, operational transforms, shared cursors.
-- **anyu** — s3-compatible file service. presigned urls, multipart, the works.
-- **hasaki-go** — cli tool that writes your git commit messages using gemini.
+- **katanaid** — identity & short-lived scoped tokens for ai agents. go, ed25519 jwts, nats jetstream revocations, clickhouse audit log.
+- **caphene** — study buddy finder for 300+ fpt university students across ho chi minh city. nuxt 4, express, socket.io, livekit calls.
+- **retsu** — raft-replicated distributed job queue in go. single binary, zero external dependencies, chaos-tested under faults.
+- **anyudock** — self-hosted s3 file storage and sharing between machines. hono, bun, drizzle, postgresql.
+- **inyeon** — agentic ai git companion for commits, splitting, reviews, conflict resolution, and prs.
 
 ### how to navigate
 
-use the file tree on the left — each entry opens a devlog in this panel. or use the terminal at the bottom. try `ls projects` or `cat projects/Caphne` to start.
+pick any entry from the explorer on the left, or use the terminal below — try `ls projects` or `cat projects/KatanaID` to start.
 
-keyboard shortcuts are in the bottom-right corner.
+quick tips are in the bottom-right corner.
 
 ### stack, briefly
 
-**frontend:** next.js, typescript, tailwind
-**backend:** go, postgres, redis, docker
-**infra:** railway, cloudflare, github actions
+**languages:** go, typescript, python
+**frontend:** next.js, nuxt / vue, react, tailwind
+**backend:** go, hono, express, fastapi, postgresql, redis, clickhouse, nats
+**infra:** aws, terraform, railway, docker, cloudflare

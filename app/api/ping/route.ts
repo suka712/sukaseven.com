@@ -20,9 +20,12 @@ export const ping = async (url: string) => {
   let start: number, end: number;
   try {
     start = performance.now();
-    await fetch(url, { cache: "no-store" });
+    const res = await fetch(url, {
+      cache: "no-store",
+      signal: AbortSignal.timeout(8000),
+    });
     end = performance.now();
-    return { isUp: true, latency: Math.round(end - start) };
+    return { isUp: res.ok, latency: Math.round(end - start) };
   } catch {
     return { isUp: false, latency: 0 };
   }

@@ -55,9 +55,16 @@ function listDir(tree: FileNode[], path: string): string {
 
 const projectUrls: Record<string, string> = {
   katanaid: "https://katanaid.com",
-  caphne: "https://caphne.co",
-  anyu: "https://anyu.sukaseven.com",
+  "katana-id": "https://katanaid.com",
+  caphene: "https://caphene.space",
+  anyudock: "https://anyudock.cloud",
+  anyu: "https://anyudock.cloud",
+  inyeon: "https://inyeon-upstream.vercel.app",
+  retsu: "https://github.com/suka712/retsu",
   hasaki: "https://github.com/suka712/hasaki-go",
+  tuna: "https://github.com/suka712/tuna-slides-translator",
+  anvago: "https://github.com/suka712/anvago-travel-planning",
+  wanderscript: "https://github.com/suka712/wanderscript-text-to-motion",
   tldraw: "https://tldraw.sukaseven.com",
 };
 

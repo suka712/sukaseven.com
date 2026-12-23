@@ -1,13 +1,22 @@
 ---
-title: "Hasaki-GO"
-description: "real-time collaboration tool"
+title: "Hasaki-Go"
+description: "CLI tool for AI-generated git commit messages and diff analysis"
 status: "live"
-displayExtension: ".go"
-url: "https://hasaki.sukaseven.com"
 github: "https://github.com/suka712/hasaki-go"
-tech: ["Go", "Git", "CLI tool", "Gemini API"]
+tech: ["Go", "Git", "CLI", "Ollama", "Gemini"]
 ---
 
 ## what it is
 
-Gemini-powered Git commit helper written in Go.
+hasaki-go (刃先五) is a lightweight Go CLI (`hx`) that inspects staged git diffs, drafts concise commit messages, and commits directly from the terminal without leaving your workflow.
+
+## usage
+
+```bash
+hx                              # generate message from diff and commit
+hx -m "Remove empty line."      # commit with manual message
+```
+
+## links
+
+- [github](https://github.com/suka712/hasaki-go)

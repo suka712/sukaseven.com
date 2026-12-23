@@ -3,18 +3,11 @@ import type { Tab, FileNode, StatsData, RoadmapTask } from "@/types/portfolio";
 export const tabs: Tab[] = [
   { label: "sukaseven", url: "/", isActive: true, isExternal: false },
   { label: "katanaid", url: "https://katanaid.com", isExternal: true },
-  { label: "caphne", url: "https://caphne.co", isExternal: true },
-  { label: "anyu", url: "https://anyu.sukaseven.com", isExternal: true },
-  {
-    label: "hasaki",
-    url: "https://github.com/suka712/hasaki-go",
-    isExternal: true,
-  },
-  {
-    label: "tldraw",
-    url: "https://tldraw.sukaseven.com",
-    isExternal: true,
-  },
+  { label: "caphene", url: "https://caphene.space", isExternal: true },
+  { label: "anyudock", url: "https://anyudock.cloud", isExternal: true },
+  { label: "inyeon", url: "https://inyeon-upstream.vercel.app", isExternal: true },
+  { label: "retsu", url: "https://github.com/suka712/retsu", isExternal: true },
+  { label: "tldraw", url: "https://tldraw.sukaseven.com", isExternal: true },
 ];
 
 export const fileTree: FileNode[] = [
@@ -30,18 +23,46 @@ export const fileTree: FileNode[] = [
     type: "folder",
     children: [
       {
-        name: "Caphne",
-        path: "projects/Caphne",
-        type: "file",
-        status: "live",
-        displayExtension: ".co",
-      },
-      {
         name: "KatanaID",
         path: "projects/KatanaID",
         type: "file",
-        status: "wip",
-        displayExtension: ".com",
+        status: "live",
+        displayExtension: ".go",
+      },
+      {
+        name: "Caphene",
+        path: "projects/Caphene",
+        type: "file",
+        status: "live",
+        displayExtension: ".space",
+      },
+      {
+        name: "Retsu",
+        path: "projects/Retsu",
+        type: "file",
+        status: "live",
+        displayExtension: ".go",
+      },
+      {
+        name: "AnyuDock",
+        path: "projects/AnyuDock",
+        type: "file",
+        status: "live",
+        displayExtension: ".ts",
+      },
+      {
+        name: "Inyeon",
+        path: "projects/Inyeon",
+        type: "file",
+        status: "live",
+        displayExtension: ".py",
+      },
+      {
+        name: "Anvago",
+        path: "projects/Anvago",
+        type: "file",
+        status: "archived",
+        displayExtension: ".ts",
       },
     ],
   },
@@ -51,20 +72,6 @@ export const fileTree: FileNode[] = [
     type: "folder",
     children: [
       {
-        name: "anyudock",
-        path: "tools/anyu-dock",
-        type: "file",
-        status: "live",
-        displayExtension: ".ts",
-      },
-      {
-        name: "tldraw",
-        path: "tools/tldraw",
-        type: "file",
-        status: "wip",
-        displayExtension: ".ts",
-      },
-      {
         name: "hasaki-go",
         path: "tools/hasaki-go",
         type: "file",
@@ -72,19 +79,19 @@ export const fileTree: FileNode[] = [
         displayExtension: ".go",
       },
       {
-        name: "banshi-quest",
-        path: "tools/banshi-quest",
+        name: "tuna",
+        path: "tools/tuna",
         type: "file",
         status: "live",
-        displayExtension: ".rs",
+        displayExtension: ".py",
       },
       {
-        name: "hanshi-http",
-        path: "tools/hanshi-http",
+        name: "tldraw",
+        path: "tools/tldraw",
         type: "file",
         status: "live",
-        displayExtension: ".rs",
-      }
+        displayExtension: ".ts",
+      },
     ],
   },
   {
@@ -93,11 +100,11 @@ export const fileTree: FileNode[] = [
     type: "folder",
     children: [
       {
-        name: "NCCUResearch",
-        path: "experience/NCCUResearch",
+        name: "CCUResearch",
+        path: "experience/CCUResearch",
         type: "file",
-        status: "wip",
-        displayExtension: ".md",
+        status: "live",
+        displayExtension: ".py",
       },
       {
         name: "PQDInternship",
@@ -114,36 +121,36 @@ export function getMockStats(): StatsData {
   const now = new Date();
   return {
     commitStreak: 14,
-    lastPushedRepo: "katanaid",
+    lastPushedRepo: "katana-id",
     lastPushedAt: new Date(now.getTime() - 2 * 60 * 60 * 1000).toISOString(),
     recentCommits: [
       {
-        repo: "katanaid",
-        message: "fix: resolve auth token refresh race condition",
+        repo: "katana-id",
+        message: "fix: enforce token revocation across verifier replicas",
         timestamp: new Date(
           now.getTime() - 2 * 60 * 60 * 1000
         ).toISOString(),
         sha: "a1b2c3d",
       },
       {
-        repo: "caphne",
-        message: "feat: add real-time collaboration cursors",
+        repo: "caphene",
+        message: "feat: add LiveKit voice & video study rooms",
         timestamp: new Date(
           now.getTime() - 5 * 60 * 60 * 1000
         ).toISOString(),
         sha: "e4f5g6h",
       },
       {
-        repo: "sukaseven.com",
-        message: "chore: update portfolio layout grid",
+        repo: "retsu",
+        message: "perf: batch Raft log entries under concurrent enqueues",
         timestamp: new Date(
           now.getTime() - 8 * 60 * 60 * 1000
         ).toISOString(),
         sha: "i7j8k9l",
       },
       {
-        repo: "hasaki-go",
-        message: "refactor: migrate to slog structured logging",
+        repo: "anyudock-cloud",
+        message: "feat: support public share tokens for S3 uploads",
         timestamp: new Date(
           now.getTime() - 24 * 60 * 60 * 1000
         ).toISOString(),
@@ -152,9 +159,9 @@ export function getMockStats(): StatsData {
     ],
     services: [
       { name: "katanaid.com", url: "https://katanaid.com", status: "up", latency: 42 },
-      { name: "caphne.co", url: "https://caphne.co", status: "up", latency: 38 },
-      { name: "anyu.sukaseven.com", url: "https://anyu.sukaseven.com", status: "up", latency: 55 },
-      { name: "tldraw.sukaseven.com", url: "https://tldraw.sukaseven.com", status: "down" },
+      { name: "caphene.space", url: "https://caphene.space", status: "up", latency: 38 },
+      { name: "anyudock.cloud", url: "https://anyudock.cloud", status: "up", latency: 55 },
+      { name: "tldraw.sukaseven.com", url: "https://tldraw.sukaseven.com", status: "up", latency: 48 },
     ],
     openPRs: 3,
     openIssues: 7,
@@ -162,12 +169,9 @@ export function getMockStats(): StatsData {
 }
 
 export const roadmapTasks: RoadmapTask[] = [
-  { project: "katanaid", task: "OAuth2 PKCE flow", status: "in-progress" },
-  { project: "caphne", task: "Real-time cursor sync", status: "done" },
-  { project: "sukaseven", task: "Portfolio v2 layout", status: "in-progress" },
-  { project: "hasaki-go", task: "WebSocket reconnect", status: "todo" },
-  { project: "katanaid", task: "Rate limiter middleware", status: "done" },
-  { project: "anyu-s3", task: "Presigned URL expiry config", status: "todo" },
-  { project: "caphne", task: "Export to PDF", status: "todo" },
+  { project: "katana-id", task: "Multi-replica AWS deployment", status: "in-progress" },
+  { project: "caphene", task: "LiveKit study calls", status: "done" },
+  { project: "retsu", task: "Chaos soak testing over SSH", status: "done" },
+  { project: "anyudock-cloud", task: "Public share links", status: "done" },
+  { project: "inyeon-upstream", task: "Offline local LLM engine", status: "done" },
 ];
-

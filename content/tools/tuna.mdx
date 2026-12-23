@@ -1,0 +1,21 @@
+---
+title: "Tuna Slides Translator"
+description: "local Ollama CLI that translates Vietnamese .pptx decks to English"
+status: "live"
+github: "https://github.com/suka712/tuna-slides-translator"
+tech: ["Python", "Ollama", "CLI", "python-pptx"]
+---
+
+## what it is
+
+tuna is an automated CLI tool that translates Vietnamese PowerPoint (`.pptx`) presentations into English using local LLMs via Ollama (`gemma4:e2b`, `llama3`, `qwen2.5`) while preserving slide layouts, fonts, colors, bullets, images, and code blocks.
+
+## highlights
+
+- **non-destructive & resumable** — writes translated decks to `output/` and checkpoints paragraph state so interrupted batch runs resume cleanly
+- **code-aware** — detects and skips code/pseudocode blocks automatically, logging them in a per-deck report
+- **batch ready** — translates single decks or whole directories (`tuna vietnamese_slides/`) with optional speaker-note translation
+
+## links
+
+- [github](https://github.com/suka712/tuna-slides-translator)

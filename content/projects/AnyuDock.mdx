@@ -1,0 +1,23 @@
+---
+title: "AnyuDock"
+description: "minimal S3 file storage for sharing files and configs between machines"
+status: "live"
+url: "https://anyudock.cloud"
+github: "https://github.com/suka712/anyudock-cloud"
+tech: ["TypeScript", "Bun", "Hono", "React", "TanStack", "Drizzle", "PostgreSQL", "S3"]
+---
+
+## what it is
+
+anyudock (暗语-S3) is a brutalist, self-hosted file storage app built for moving files and environment configs between machines. files upload private by default and can be toggled public or exposed via shareable token links.
+
+## stack
+
+- **API** — Hono running on Bun, Drizzle ORM + PostgreSQL, email OTP auth via Resend with JWT session cookies
+- **Client** — React, TanStack Router & Query, Tailwind CSS, Vite
+- **Storage** — S3-compatible object storage with presigned redirect flows for viewing and downloading
+
+## links
+
+- [live site](https://anyudock.cloud)
+- [github](https://github.com/suka712/anyudock-cloud)

@@ -60,6 +60,10 @@ export const getFileIcons = (extension: string | undefined): ReactNode => {
       return <FaRust className="size-3.5 text-[#e06c75] shrink-0" />;
     case ".ts":
       return <TbBrandTypescript className="size-4 text-[#8cb8f8] shrink-0" />;
+    case ".py":
+      return <FaPython className="size-3.5 text-amber-400 shrink-0" />;
+    case ".space":
+      return <TbBrandVue className="size-3.5 text-emerald-400 shrink-0" />;
     case ".md":
       return <TbFileText className="size-3.5 text-[#8a97b3] shrink-0" />;
     case ".mdx":

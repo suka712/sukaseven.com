@@ -81,12 +81,12 @@ export function Login() {
           <div className="flex flex-col gap-2.5 mt-3 pb-1">
             <div className="grid grid-cols-2 gap-2">
               <a
-                href="https://anyu.sukaseven.com"
+                href="https://anyudock.cloud"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="keycap-steel h-8 flex items-center justify-center gap-1 text-xs font-mono font-medium"
               >
-                anyu
+                anyudock
                 <ArrowUpRight className="size-3" />
               </a>
               <a

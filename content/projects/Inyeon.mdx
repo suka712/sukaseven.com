@@ -1,0 +1,24 @@
+---
+title: "Inyeon"
+description: "agentic AI git companion for commits, splits, reviews, conflicts, and PRs"
+status: "live"
+url: "https://inyeon-upstream.vercel.app"
+github: "https://github.com/suka712/inyeon-upstream"
+tech: ["Python", "LangGraph", "FastAPI", "Typer", "ChromaDB", "OpenAI", "Gemini", "Ollama"]
+---
+
+## what it is
+
+inyeon (인연) is an AI-powered git companion CLI and backend that analyzes diffs, splits changes into atomic commits, runs code reviews, resolves merge conflicts, generates PR descriptions and changelogs, and runs the full workflow in a single `inyeon auto` command.
+
+## architecture
+
+- **CLI** — Typer + Rich with real-time SSE streaming progress (`--stream`) and offline in-process execution (`--local`)
+- **7 LangGraph agents** — Commit, Split, Review, PR, Conflict Resolution, Changelog, and Orchestrator
+- **RAG & clustering** — ChromaDB embeddings for codebase context plus scikit-learn clustering (directory, semantic, conventional, hybrid) for atomic commit splitting
+- **provider-agnostic LLM layer** — switchable per command between OpenAI, Gemini, and local Ollama
+
+## links
+
+- [live site](https://inyeon-upstream.vercel.app)
+- [github](https://github.com/suka712/inyeon-upstream)
