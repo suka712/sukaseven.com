@@ -1,39 +1,36 @@
 "use client";
 
-import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { tabs } from "@/content/explorerLinks";
 import type { Tab } from "@/types/portfolio";
 
 export const TopTabs = () => {
   return (
-    <div className="glow-border flex items-center gap-1 rounded-xl panel-surface overflow-x-auto px-2 py-1">
-      <Link
-        href="/"
-        className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-mono text-muted-foreground hover:text-foreground hover:bg-accent/20 rounded-lg transition-colors shrink-0"
-        title="Về trang chủ"
-      >
-        <ArrowLeft className="size-3.5" />
-        <span>home</span>
-      </Link>
-      <span className="text-muted-foreground/30 text-xs px-0.5 select-none shrink-0">·</span>
-      {tabs.map((tab) => (
-        <TabItem key={tab.label} tab={tab} />
-      ))}
+    <nav
+      aria-label="Workspace navigation"
+      className="deck-strip h-11 w-full flex items-center justify-between gap-2 px-1.5 overflow-x-auto scrollbar-panel"
+    >
+      <div className="flex items-center gap-1 min-w-0">
+        {tabs.map((tab) => (
+          <TabItem key={tab.label} tab={tab} />
+        ))}
+      </div>
 
-      <button className="px-2 py-2 text-sm text-muted-foreground hover:text-foreground transition-colors">
-        ...
-      </button>
-    </div>
+      {/* Subtle right-aligned workspace badge to keep the bar visually balanced */}
+      <div className="hidden md:flex items-center gap-1.5 px-2.5 text-[11px] font-mono text-[#68758f] shrink-0 select-none">
+        <span className="size-1.5 rounded-full bg-[#82b0f2] live-dot" />
+        <span>war-room</span>
+      </div>
+    </nav>
   );
 };
 
 const TabItem = ({ tab }: { tab: Tab }) => {
   if (tab.isActive) {
     return (
-      <div className="flex items-center gap-1.5 rounded-lg bg-accent/60 px-5 py-1 text-sm text-foreground">
-        <span className="size-2 rounded-full bg-accent live-dot" />
-        {tab.label}
+      <div className="keycap-ice h-7 -translate-y-[1px] flex items-center gap-1.5 px-3 text-xs font-mono font-semibold tracking-wide shrink-0 select-none">
+        <span className="size-1.5 rounded-full bg-[#070e1a]" />
+        <span>{tab.label}</span>
       </div>
     );
   }
@@ -43,24 +40,12 @@ const TabItem = ({ tab }: { tab: Tab }) => {
       href={tab.url}
       target={tab.isExternal ? "_blank" : undefined}
       rel={tab.isExternal ? "noopener noreferrer" : undefined}
-      className="flex items-center gap-2 rounded-lg px-4 py-1.5 text-sm text-muted-foreground hover:text-foreground hover:bg-accent/30 transition-colors"
+      className="h-8 flex items-center gap-1 px-3 rounded-[7px] text-xs font-mono text-[#8e9bb5] hover:text-foreground hover:bg-surface-hover transition-colors duration-150 shrink-0 group"
     >
-      {tab.label}
+      <span>{tab.label}</span>
       {tab.isExternal && (
-        <svg
-          className="size-3 opacity-50"
-          fill="none"
-          viewBox="0 0 24 24"
-          stroke="currentColor"
-          strokeWidth={2}
-        >
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"
-          />
-        </svg>
+        <ArrowUpRight className="size-3 text-[#5b6780] group-hover:text-[#82b0f2] group-hover:translate-x-[1px] group-hover:-translate-y-[1px] transition-all duration-150" />
       )}
     </a>
   );
-}
+};

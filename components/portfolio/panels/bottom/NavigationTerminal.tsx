@@ -2,6 +2,7 @@
 
 import { useState, useRef, useEffect } from "react";
 import { TerminalLine } from "./TerminalLine";
+import { PanelHeader } from "../../layout/PanelHeader";
 import { fileTree } from "@/content/explorerLinks";
 import type { FileNode } from "@/types/portfolio";
 
@@ -99,11 +100,7 @@ export function NavigationTerminal({ onFileSelect, onPing }: NavigationTerminalP
         break;
 
       case "ls": {
-        const target = arg
-          ? cwd
-            ? `${cwd}/${arg}`
-            : arg
-          : cwd;
+        const target = arg ? (cwd ? `${cwd}/${arg}` : arg) : cwd;
         addOutput(listDir(fileTree, target));
         break;
       }
@@ -217,14 +214,13 @@ export function NavigationTerminal({ onFileSelect, onPing }: NavigationTerminalP
 
   return (
     <div
-      className="flex flex-col h-full cursor-text p-4"
+      className="flex flex-col h-full cursor-text px-4 py-3"
       onClick={() => inputRef.current?.focus()}
     >
-      <div className="flex items-center gap-1.5 text-xs font-mono font-bold uppercase tracking-wider text-muted-foreground/90 mb-1.5">
-        <span className="size-1.5 bg-accent/80 rounded-full animate-pulse" />
-        Terminal
+      <div className="shrink-0 mb-2">
+        <PanelHeader title="Terminal" tone="katana" />
       </div>
-      <div className="flex-1 overflow-y-auto scrollbar-panel px-3 py-2 space-y-0.5 font-mono">
+      <div className="flex-1 overflow-y-auto scrollbar-panel rounded-lg bg-[#0b0d13] border border-[#232a3a] px-3 py-2.5 space-y-1 font-mono shadow-[inset_0_2px_0_rgba(0,0,0,0.45)]">
         {history.map((entry, i) => (
           <TerminalLine
             key={i}
@@ -232,8 +228,8 @@ export function NavigationTerminal({ onFileSelect, onPing }: NavigationTerminalP
             content={entry.content}
           />
         ))}
-        <div className="flex gap-2 text-xs">
-          <span className="text-accent shrink-0" style={{ textShadow: "0 0 8px oklch(0.65 0.19 255 / 0.6)" }}>{promptText}</span>
+        <div className="flex gap-2 text-xs leading-relaxed">
+          <span className="text-[#8cb8f8] font-semibold shrink-0">{promptText}</span>
           <div className="flex-1 relative min-w-0">
             <input
               ref={inputRef}
@@ -243,29 +239,30 @@ export function NavigationTerminal({ onFileSelect, onPing }: NavigationTerminalP
                 setCursorPos(e.target.selectionStart ?? e.target.value.length);
               }}
               onKeyDown={handleKeyDown}
-              onSelect={(e) => setCursorPos(e.currentTarget.selectionStart ?? input.length)}
+              onSelect={(e) =>
+                setCursorPos(e.currentTarget.selectionStart ?? input.length)
+              }
               onFocus={() => setIsFocused(true)}
               onBlur={() => setIsFocused(false)}
               className="absolute inset-0 opacity-0 w-full cursor-text"
               spellCheck={false}
-              autoFocus
+              aria-label="Terminal command input"
             />
+            <span className="pointer-events-none text-[#edf2fb] whitespace-pre">
+              {input.slice(0, cursorPos)}
+            </span>
             <span
-              className="pointer-events-none text-foreground whitespace-pre"
-              style={{ textShadow: "0 0 6px oklch(0.65 0.19 255 / 0.3)" }}
-            >{input.slice(0, cursorPos)}</span>
-            <span
-              className={`pointer-events-none ${isFocused ? "terminal-cursor" : "opacity-40"}`}
-              style={{
-                backgroundColor: "var(--accent)",
-                color: "var(--accent-foreground)",
-                boxShadow: isFocused ? "0 0 8px oklch(0.65 0.19 255 / 0.8)" : "none",
-              }}
-            >{input[cursorPos] ?? "\u00A0"}</span>
-            <span
-              className="pointer-events-none text-foreground whitespace-pre"
-              style={{ textShadow: "0 0 6px oklch(0.65 0.19 255 / 0.3)" }}
-            >{input.slice(cursorPos + 1)}</span>
+              className={`pointer-events-none ${
+                isFocused
+                  ? "terminal-cursor bg-[#8cb8f8] text-[#091221]"
+                  : "bg-[#3a4969] text-[#edf2fb]"
+              }`}
+            >
+              {input[cursorPos] ?? "\u00A0"}
+            </span>
+            <span className="pointer-events-none text-[#edf2fb] whitespace-pre">
+              {input.slice(cursorPos + 1)}
+            </span>
           </div>
         </div>
         <div ref={bottomRef} />

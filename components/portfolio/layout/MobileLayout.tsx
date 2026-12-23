@@ -27,10 +27,10 @@ const NAV_ITEMS: {
   label: string;
   icon: React.ComponentType<{ className?: string }>;
 }[] = [
-  { id: "home", label: "Home", icon: Home },
-  { id: "browse", label: "Browse", icon: FolderOpen },
+  { id: "home", label: "Read", icon: Home },
+  { id: "browse", label: "Files", icon: FolderOpen },
   { id: "feed", label: "Feed", icon: Activity },
-  { id: "info", label: "Info", icon: LayoutGrid },
+  { id: "info", label: "Deck", icon: LayoutGrid },
 ];
 
 export function MobileLayout({
@@ -54,65 +54,64 @@ export function MobileLayout({
     switch (activeTab) {
       case "home":
         return (
-          <div className="glow-border flex-1 rounded-xl panel-surface min-h-0">
-            <div className="overflow-hidden h-full rounded-xl">{central}</div>
+          <div className="deck-tile-katana flex-1 min-h-0">
+            <div className="overflow-hidden h-full deck-inner">{central}</div>
           </div>
         );
 
       case "browse":
         return (
-          <div className="flex flex-col gap-2 flex-1 min-h-0">
-            <div className="glow-border flex-1 rounded-xl panel-surface min-h-0">
-              <div className="overflow-hidden h-full rounded-xl">
+          <div className="flex flex-col gap-3 flex-1 min-h-0">
+            <div className="deck-tile flex-1 min-h-0">
+              <div className="overflow-hidden h-full deck-inner">
                 {leftFileTree}
               </div>
             </div>
-            <div className="glow-border rounded-xl panel-surface shrink-0">
-              <div className="overflow-hidden rounded-xl">{leftLinks}</div>
+            <div className="deck-tile shrink-0">
+              <div className="overflow-hidden deck-inner">{leftLinks}</div>
             </div>
           </div>
         );
 
       case "feed":
         return (
-          <div className="flex flex-col gap-2 flex-1 min-h-0 overflow-y-auto scrollbar-panel mobile-scroll-container">
-            <div className="glow-border rounded-xl panel-surface shrink-0">
-              <div className="overflow-hidden rounded-xl">{leftListening}</div>
+          <div className="flex flex-col gap-3 flex-1 min-h-0 overflow-y-auto scrollbar-panel mobile-scroll-container pb-2">
+            <div className="deck-tile shrink-0">
+              <div className="overflow-hidden deck-inner">{leftListening}</div>
             </div>
-            <div className="glow-border min-h-64 rounded-xl panel-surface shrink-0">
-              <div className="overflow-hidden h-full rounded-xl">
+            <div className="deck-tile min-h-64 shrink-0">
+              <div className="overflow-hidden h-full deck-inner">
                 {rightTaskBoard}
               </div>
             </div>
-            <div className="glow-border rounded-xl panel-surface shrink-0">
-              <div className="overflow-hidden rounded-xl">{leftDiff}</div>
+            <div className="deck-tile shrink-0">
+              <div className="overflow-hidden deck-inner">{leftDiff}</div>
             </div>
           </div>
         );
 
       case "info":
         return (
-          <div className="flex flex-col gap-2 flex-1 min-h-0 overflow-y-auto scrollbar-panel mobile-scroll-container">
-            {/* OS stats at top */}
+          <div className="flex flex-col gap-3 flex-1 min-h-0 overflow-y-auto scrollbar-panel mobile-scroll-container pb-2">
             <div className="shrink-0">{osStats}</div>
-            <div className="glow-border rounded-xl panel-surface shrink-0">
-              <div className="overflow-hidden rounded-xl">{rightWeather}</div>
+            <div className="deck-tile shrink-0">
+              <div className="overflow-hidden deck-inner">{rightWeather}</div>
             </div>
-            <div className="glow-border min-h-52 rounded-xl panel-surface shrink-0">
-              <div className="overflow-hidden h-full rounded-xl">
+            <div className="deck-tile min-h-52 shrink-0">
+              <div className="overflow-hidden h-full deck-inner">
                 {healthPanel}
               </div>
             </div>
-            <div className="glow-border min-h-52 rounded-xl panel-surface shrink-0">
-              <div className="overflow-hidden h-full rounded-xl">
+            <div className="deck-tile min-h-52 shrink-0">
+              <div className="overflow-hidden h-full deck-inner">
                 {statsTerminal}
               </div>
             </div>
-            <div className="glow-border rounded-xl panel-surface shrink-0">
-              <div className="overflow-hidden rounded-xl">{rightLogin}</div>
+            <div className="deck-tile shrink-0">
+              <div className="overflow-hidden deck-inner">{rightLogin}</div>
             </div>
-            <div className="glow-border rounded-xl panel-surface shrink-0">
-              <div className="overflow-hidden rounded-xl">{rightPing}</div>
+            <div className="deck-tile shrink-0">
+              <div className="overflow-hidden deck-inner">{rightPing}</div>
             </div>
           </div>
         );
@@ -120,41 +119,36 @@ export function MobileLayout({
   };
 
   return (
-    <div className="flex flex-col h-full p-2 gap-2">
-      {/* Top bar: scrollable tabs */}
-      <div className="shrink-0">
-        <div className="min-w-0 overflow-x-auto">{tabs}</div>
+    <div className="flex flex-col h-full p-2.5 pb-3 gap-3">
+      {/* Top keycap tabs */}
+      <div className="shrink-0 min-w-0 overflow-x-auto pb-1">{tabs}</div>
+
+      {/* Main module area */}
+      <div key={activeTab} className="flex-1 min-h-0 flex flex-col pb-1 deck-enter">
+        {renderContent()}
       </div>
 
-      {/* Content area */}
-      <div className="flex-1 min-h-0 flex flex-col">{renderContent()}</div>
-
-      {/* Bottom navigation */}
-      <nav className="shrink-0 glow-border rounded-xl panel-surface mobile-bottom-nav">
-        <div className="flex items-center justify-around py-1.5 mobile-nav-safe-area">
-          {NAV_ITEMS.map(({ id, label, icon: Icon }) => (
-            <button
-              key={id}
-              onClick={() => onTabChange(id)}
-              className={`flex flex-col items-center gap-0.5 px-3 py-1 rounded-lg transition-colors ${
-                activeTab === id
-                  ? "text-accent"
-                  : "text-muted-foreground active:text-foreground"
-              }`}
-            >
-              <Icon
-                className={`size-5 transition-transform ${
-                  activeTab === id ? "scale-110" : ""
+      {/* Tactile bottom navigation deck */}
+      <nav className="shrink-0 deck-strip px-2 py-1.5">
+        <div className="grid grid-cols-4 gap-2 mobile-nav-safe-area">
+          {NAV_ITEMS.map(({ id, label, icon: Icon }) => {
+            const active = activeTab === id;
+            return (
+              <button
+                key={id}
+                type="button"
+                onClick={() => onTabChange(id)}
+                className={`flex flex-col items-center justify-center gap-0.5 py-1.5 cursor-pointer ${
+                  active ? "keycap-ice font-semibold" : "keycap"
                 }`}
-              />
-              <span className="text-[10px] font-mono uppercase tracking-wider">
-                {label}
-              </span>
-              {activeTab === id && (
-                <div className="absolute -bottom-0.5 w-4 h-0.5 rounded-full bg-accent" />
-              )}
-            </button>
-          ))}
+              >
+                <Icon className="size-4" />
+                <span className="text-[10px] font-mono uppercase tracking-wider">
+                  {label}
+                </span>
+              </button>
+            );
+          })}
         </div>
       </nav>
     </div>

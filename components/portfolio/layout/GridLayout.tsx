@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useRef, useCallback, useEffect } from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { PanelLeftClose, PanelLeftOpen, PanelRightClose, PanelRightOpen } from "lucide-react";
 import { MobileLayout, type MobileTab } from "./MobileLayout";
 
 type CollapsibleSection = "left" | "right";
@@ -29,7 +29,7 @@ interface GridLayoutProps {
   onMobileTabChange: (tab: MobileTab) => void;
 }
 
-function CollapsedBar({
+function CollapsedRail({
   section,
   label,
   onExpand,
@@ -41,27 +41,37 @@ function CollapsedBar({
   const isLeft = section === "left";
 
   return (
-    <div
+    <button
+      type="button"
       onClick={onExpand}
-      className="w-9 flex flex-col items-center justify-center gap-3 rounded-xl border border-border panel-surface cursor-pointer hover:bg-accent/30 transition-colors"
+      title={`Expand ${label.toLowerCase()}`}
+      aria-label={`Expand ${label.toLowerCase()}`}
+      className="h-full w-full deck-tile rail-fade-in flex flex-col items-center py-3.5 text-muted-foreground hover:text-foreground transition-colors cursor-pointer group"
     >
-      {isLeft ? (
-        <ChevronRight className="size-3 text-muted-foreground" />
-      ) : (
-        <ChevronLeft className="size-3 text-muted-foreground" />
-      )}
-      <span
-        className="text-xs text-muted-foreground uppercase tracking-wider font-semibold"
-        style={{ writingMode: "vertical-rl" }}
-      >
-        {label}
+      <span className="flex items-center justify-center size-7 rounded-md text-[#82b0f2] group-hover:bg-surface-hover transition-colors shrink-0">
+        {isLeft ? (
+          <PanelLeftOpen className="size-4" />
+        ) : (
+          <PanelRightOpen className="size-4" />
+        )}
       </span>
-    </div>
+
+      <div className="flex-1 flex flex-col items-center justify-center gap-2.5 min-h-0">
+        <span className="size-1 rounded-full bg-[#4d6894] group-hover:bg-[#82b0f2] transition-colors" />
+        <span className="w-px h-3 bg-[#242c3f]" />
+        <span
+          className="text-[11px] font-mono uppercase tracking-[0.14em] font-medium text-[#7e8ba6] group-hover:text-foreground transition-colors"
+          style={{ writingMode: "vertical-rl" }}
+        >
+          {label}
+        </span>
+      </div>
+    </button>
   );
 }
 
 export const GridLayout = ({
-  osStats: wakatime,
+  osStats,
   tabs,
   lastActive,
   leftFileTree,
@@ -85,11 +95,11 @@ export const GridLayout = ({
   const leftCollapsed = collapsedSections.has("left");
   const rightCollapsed = collapsedSections.has("right");
 
-  const [leftWidth, setLeftWidth] = useState(270);
+  const [leftWidth, setLeftWidth] = useState(268);
   const [viewportWidth, setViewportWidth] = useState(1440);
+  const [dragging, setDragging] = useState(false);
   const isResizing = useRef(false);
 
-  // Track viewport width for responsive behavior
   useEffect(() => {
     const update = () => setViewportWidth(window.innerWidth);
     update();
@@ -100,6 +110,7 @@ export const GridLayout = ({
   const handleMouseDown = useCallback((e: React.MouseEvent) => {
     e.preventDefault();
     isResizing.current = true;
+    setDragging(true);
     document.body.style.cursor = "col-resize";
     document.body.style.userSelect = "none";
   }, []);
@@ -107,14 +118,15 @@ export const GridLayout = ({
   useEffect(() => {
     const handleMouseMove = (e: MouseEvent) => {
       if (isResizing.current) {
-        const newWidth = e.clientX - 8;
-        setLeftWidth(Math.max(180, Math.min(450, newWidth)));
+        const newWidth = e.clientX - 14;
+        setLeftWidth(Math.max(216, Math.min(390, newWidth)));
       }
     };
 
     const handleMouseUp = () => {
       if (!isResizing.current) return;
       isResizing.current = false;
+      setDragging(false);
       document.body.style.cursor = "";
       document.body.style.userSelect = "";
     };
@@ -129,17 +141,14 @@ export const GridLayout = ({
 
   const isMobile = viewportWidth < 640;
 
-  // On larger screens, clamp the right sidebar so it shrinks gracefully on smaller laptops.
-  const leftCol = leftCollapsed ? "36px" : `${leftWidth}px`;
-  const rightCol = rightCollapsed ? "36px" : "clamp(220px, 19vw, 280px)";
+  // Explicit pixel widths so CSS grid-template-columns animates smoothly on collapse/expand
+  const rightExpandedWidth = Math.round(
+    Math.max(244, Math.min(286, viewportWidth * 0.195))
+  );
+  const leftCol = leftCollapsed ? "44px" : `${leftWidth}px`;
+  const rightCol = rightCollapsed ? "44px" : `${rightExpandedWidth}px`;
+  const bottomBarHeight = viewportWidth >= 1024 ? "h-56" : "h-48";
 
-  // Bottom bar height: shorter on small viewports
-  const bottomBarHeight = viewportWidth >= 1024 ? "h-60" : "h-52";
-
-  // Left health panel height: proportional to bottom bar
-  const healthPanelHeight = viewportWidth >= 1024 ? "h-60" : "h-52";
-
-  // ─── Mobile layout ───────────────────────────────────────────
   if (isMobile) {
     return (
       <div className="h-full w-full overflow-hidden">
@@ -156,7 +165,7 @@ export const GridLayout = ({
           rightPing={rightPing}
           healthPanel={healthPanel}
           statsTerminal={statsTerminal}
-          osStats={wakatime}
+          osStats={osStats}
           activeTab={mobileTab}
           onTabChange={onMobileTabChange}
         />
@@ -164,111 +173,143 @@ export const GridLayout = ({
     );
   }
 
-  // ─── Desktop layout ──────────────────────────────────────────
+  // ─── Desktop Symmetric 3-Column Modular Hardware Deck ────────
   return (
     <div
-      className="h-full w-full overflow-hidden p-2 grid gap-3"
+      className={`h-full w-full overflow-hidden p-3.5 pr-4 pb-5 grid gap-4 ${
+        dragging
+          ? ""
+          : "transition-[grid-template-columns] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]"
+      }`}
       style={{
-        gridTemplateColumns: `${leftCol} 1fr ${rightCol}`,
-        gridTemplateRows: "auto 1fr auto",
+        gridTemplateColumns: `${leftCol} minmax(0, 1fr) ${rightCol}`,
+        gridTemplateRows: "2.75rem minmax(0, 1fr) auto",
       }}
     >
-      {/* Left Sidebar — spans all 3 rows */}
-      {leftCollapsed ? (
-        <div className="row-span-3">
-          <CollapsedBar
+      {/* ── Left Rail (Rows 1–3, full height) ─────────────────── */}
+      <aside className="row-span-3 relative min-h-0 min-w-0">
+        {leftCollapsed ? (
+          <CollapsedRail
             section="left"
             label="Explorer"
             onExpand={() => onToggleSection("left")}
           />
-        </div>
-      ) : (
-        <div className="row-span-3 relative flex flex-col gap-3 min-h-0">
-          <div>
-            {wakatime}
+        ) : (
+          <div className="h-full flex flex-col gap-4 min-h-0 rail-fade-in">
+            {/* Top row: outer collapse key + OS telemetry strip */}
+            <div className="h-11 flex items-center gap-2.5 shrink-0">
+              <button
+                type="button"
+                onClick={() => onToggleSection("left")}
+                title="Collapse explorer"
+                aria-label="Collapse explorer"
+                className="keycap size-11 flex items-center justify-center shrink-0 cursor-pointer"
+              >
+                <PanelLeftClose className="size-4" />
+              </button>
+              <div className="flex-1 min-w-0">{osStats}</div>
+            </div>
+
+            <div className="deck-tile flex-1 min-h-0">
+              <div className="overflow-hidden h-full deck-inner">{leftFileTree}</div>
+            </div>
+
+            <div className="deck-tile shrink-0">
+              <div className="overflow-hidden deck-inner">{leftDiff}</div>
+            </div>
+
+            <div className="deck-tile shrink-0">
+              <div className="overflow-hidden deck-inner">{leftListening}</div>
+            </div>
+
+            <div className="deck-tile shrink-0">
+              <div className="overflow-hidden deck-inner">{leftLinks}</div>
+            </div>
+
+            <div className={`deck-tile shrink-0 ${bottomBarHeight}`}>
+              <div className="overflow-hidden h-full deck-inner">{healthPanel}</div>
+            </div>
           </div>
-          <div className="glow-border card-enter flex-1 rounded-xl panel-surface min-h-0 duration-200 shrink-0" style={{ animationDelay: "1000ms" }}>
-            <div className="overflow-hidden h-full rounded-xl">{leftFileTree}</div>
-          </div>
-          <div className="glow-border card-enter rounded-xl panel-surface duration-200" style={{ animationDelay: "1800ms" }}>
-            <div className="overflow-hidden h-full rounded-xl">{leftDiff}</div>
-          </div>
-          <div className="glow-border card-enter rounded-xl panel-surface duration-200" style={{ animationDelay: "2600ms" }}>
-            <div className="overflow-hidden rounded-xl">{leftListening}</div>
-          </div>
-          <div className="glow-border card-enter rounded-xl panel-surface duration-200" style={{ animationDelay: "3000ms" }}>
-            <div className="overflow-hidden rounded-xl">{leftLinks}</div>
-          </div>
-          <div className={`glow-border card-enter rounded-xl panel-surface duration-200 ${healthPanelHeight}`} style={{ animationDelay: "4000ms" }}>
-            <div className="overflow-hidden h-full rounded-xl">{healthPanel}</div>
-          </div>
-          {/* Resize handle overlaid on the right edge */}
+        )}
+
+        {/* Precision resize handle when expanded */}
+        {!leftCollapsed && (
           <div
             onMouseDown={handleMouseDown}
-            className="absolute -right-3 w-3 h-full cursor-col-resize flex items-center justify-center group z-10"
+            className="absolute -right-4 top-0 w-4 h-full cursor-col-resize flex items-center justify-center group z-20"
           >
-            <div className="w-0.5 h-14 rounded-full bg-transparent group-hover:bg-accent transition-colors" />
+            <div className="w-0.5 h-16 rounded-full bg-transparent group-hover:bg-[#82b0f2] transition-colors duration-150" />
           </div>
-        </div>
-      )}
+        )}
+      </aside>
 
-      {/* Top Bar: Tabs + Last Active (row 1, cols 2-3) */}
-      <div className="h-11 flex gap-4 col-span-2">
-        <div className="w-full flex items-center gap-3 min-w-0">
-          <div className="min-w-0 flex-1">{tabs}</div>
-        </div>
-        <div>{lastActive}</div>
-      </div>
+      {/* ── Center Row 1: Unified Full-Width Top Navigation Bar ── */}
+      <header className="h-11 min-w-0 deck-enter">{tabs}</header>
 
-      {/* Central Panel (row 2, col 2) */}
-      <div className="glow-border card-enter min-h-0 rounded-xl panel-surface" style={{ animationDelay: "5000ms" }}>
-        <div className="overflow-hidden h-full rounded-xl">{central}</div>
-      </div>
-
-      {/* Right Sidebar (row 2, col 3) */}
-      {rightCollapsed ? (
-        <div>
-          <CollapsedBar
+      {/* ── Right Rail (Rows 1–3, full height — mirrors Left) ─── */}
+      <aside className="row-span-3 min-h-0 min-w-0">
+        {rightCollapsed ? (
+          <CollapsedRail
             section="right"
-            label="Sidebar"
+            label="Telemetry"
             onExpand={() => onToggleSection("right")}
           />
-        </div>
-      ) : (
-        <div className="flex flex-col gap-3 min-h-0">
-          <div className="glow-border card-enter shrink-0 rounded-xl panel-surface transition-all duration-200" style={{ animationDelay: "1000ms" }}>
-            <div className="overflow-hidden rounded-xl">{rightLogin}</div>
-          </div>
-          <div className="glow-border card-enter flex-1 min-h-0 rounded-xl panel-surface transition-all duration-200" style={{ animationDelay: "2000ms" }}>
-            <div className="overflow-hidden h-full rounded-xl">{rightTaskBoard}</div>
-          </div>
-          <div className="glow-border card-enter shrink-0 rounded-xl panel-surface transition-all duration-200" style={{ animationDelay: "3000ms" }}>
-            <div className="overflow-hidden rounded-xl">{rightWeather}</div>
-          </div>
-          <div className="glow-border card-enter shrink-0 rounded-xl panel-surface transition-all duration-200" style={{ animationDelay: "4000ms" }}>
-            <div className="overflow-hidden rounded-xl">{rightPing}</div>
-          </div>
-        </div>
-      )}
+        ) : (
+          <div className="h-full flex flex-col gap-4 min-h-0 rail-fade-in">
+            {/* Top row: Last Active strip + outer collapse key (exact mirror of Left) */}
+            <div className="h-11 flex items-center gap-2.5 shrink-0">
+              <div className="flex-1 min-w-0">{lastActive}</div>
+              <button
+                type="button"
+                onClick={() => onToggleSection("right")}
+                title="Collapse telemetry"
+                aria-label="Collapse telemetry"
+                className="keycap size-11 flex items-center justify-center shrink-0 cursor-pointer"
+              >
+                <PanelRightClose className="size-4" />
+              </button>
+            </div>
 
-      {/* Bottom Bar (row 3, col 2) */}
-      <div className={`flex gap-3 ${bottomBarHeight}`}>
-        <div className="glow-border card-enter w-1/3 rounded-xl panel-surface transition-all duration-200" style={{ animationDelay: "1000ms" }}>
-          <div className="overflow-hidden h-full rounded-xl">{navTerminal}</div>
-        </div>
-        <div className="glow-border card-enter flex-1 rounded-xl panel-surface transition-all duration-200" style={{ animationDelay: "2000ms" }}>
-          <div className="overflow-hidden h-full rounded-xl">{statsTerminal}</div>
-        </div>
-      </div>
+            <div className="deck-tile shrink-0">
+              <div className="overflow-hidden deck-inner">{rightLogin}</div>
+            </div>
 
-      {/* Bottom Guide (row 3, col 3) — aligns with right sidebar */}
-      {viewportWidth >= 1024 && !rightCollapsed ? (
-        <div className={`glow-border card-enter rounded-xl panel-surface transition-all duration-200 ${bottomBarHeight}`} style={{ animationDelay: "3000ms" }}>
-          <div className="overflow-hidden h-full rounded-xl">{bottomGuide}</div>
+            <div className="deck-tile flex-1 min-h-0">
+              <div className="overflow-hidden h-full deck-inner">{rightTaskBoard}</div>
+            </div>
+
+            <div className="deck-tile shrink-0">
+              <div className="overflow-hidden deck-inner">{rightWeather}</div>
+            </div>
+
+            <div className="deck-tile shrink-0">
+              <div className="overflow-hidden deck-inner">{rightPing}</div>
+            </div>
+
+            <div className={`deck-tile shrink-0 ${bottomBarHeight}`}>
+              <div className="overflow-hidden h-full deck-inner">{bottomGuide}</div>
+            </div>
+          </div>
+        )}
+      </aside>
+
+      {/* ── Center Row 2: Katana Anodized Hero Plate ───────────── */}
+      <main className="deck-tile-katana deck-enter min-h-0 min-w-0">
+        <div className="overflow-hidden h-full deck-inner">{central}</div>
+      </main>
+
+      {/* ── Center Row 3: Terminal + Contributions Modules ─────── */}
+      <section
+        className={`flex gap-4 min-w-0 ${bottomBarHeight} deck-enter`}
+        style={{ animationDelay: "60ms" }}
+      >
+        <div className="deck-tile w-[36%] min-w-[210px]">
+          <div className="overflow-hidden h-full deck-inner">{navTerminal}</div>
         </div>
-      ) : (
-        <div />
-      )}
+        <div className="deck-tile flex-1 min-w-0">
+          <div className="overflow-hidden h-full deck-inner">{statsTerminal}</div>
+        </div>
+      </section>
     </div>
   );
 };

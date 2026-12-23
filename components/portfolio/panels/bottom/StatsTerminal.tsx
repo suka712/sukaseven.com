@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { GitHubCalendar } from "react-github-calendar";
 import { getLanguageIcon } from "@/utils/format";
+import { PanelHeader } from "../../layout/PanelHeader";
 
 interface GitHubStats {
   lastPushedRepo: string;
@@ -30,42 +31,49 @@ export function StatsTerminal() {
   }, []);
 
   return (
-    <div className="flex flex-col h-full p-4">
-      <div className="flex items-center justify-between mb-1.5">
-        <div className="flex items-center gap-1.5 text-xs font-mono font-bold uppercase tracking-wider text-muted-foreground/90">
-          <span className="size-1.5 bg-accent/80 rounded-full animate-pulse" />
-          Stats
-        </div>
-        {github?.lastPushedRepo && (
-          <span className="text-xs font-mono text-muted-foreground/50">
-            Last:{" "}
-            <span className="text-emerald-400/70">{github.lastPushedRepo}</span>
-          </span>
-        )}
+    <div className="flex flex-col h-full px-4 py-3">
+      <div className="shrink-0 mb-2.5">
+        <PanelHeader
+          title="Contributions"
+          rightSlot={
+            github?.lastPushedRepo ? (
+              <span className="text-[11px] font-mono text-muted-foreground">
+                Latest:{" "}
+                <span className="text-[#8cb8f8] font-medium">
+                  {github.lastPushedRepo}
+                </span>
+              </span>
+            ) : undefined
+          }
+        />
       </div>
-      <div className="flex-1 font-mono overflow-y-auto scrollbar-panel px-3 py-2 space-y-3 text-xs">
+
+      <div className="flex-1 font-mono overflow-y-auto scrollbar-panel space-y-2.5 text-xs">
         {loading ? (
-          <span className="text-muted-foreground animate-pulse-quick">fetching...</span>
+          <span className="text-muted-foreground/70">fetching…</span>
         ) : (
           <>
             <GitHubCalendar
               username="suka712"
-              blockSize={10}
-              blockMargin={3}
-              fontSize={9}
+              blockSize={9}
+              blockMargin={2.5}
+              fontSize={10}
               colorScheme="dark"
               theme={{
-                dark: ["#141a5500", "#1e3a5f", "#1d5494", "#1d70c9", "#4d9ff5"],
+                dark: ["#181d29", "#1e3354", "#2b5085", "#4c7ec7", "#8cb8f8"],
               }}
             />
 
             {waka && waka.lifetimeLanguages.length > 0 && (
-              <div className="flex flex-wrap gap-x-4 gap-y-2 pt-1">
+              <div className="flex flex-wrap gap-1.5 pt-0.5 pb-1">
                 {waka.lifetimeLanguages.map((l) => (
-                  <div key={l.name} className="flex items-center gap-1.5">
+                  <div
+                    key={l.name}
+                    className="flex items-center gap-1.5 rounded-md bg-[#10131c] border border-[#242b3c] shadow-[2px_2px_0_0_#161c29] px-2 py-1 text-[11px] tabular-nums"
+                  >
                     {getLanguageIcon(l.name)}
-                    <span className="text-muted-foreground">{l.name}</span>
-                    <span className="text-foreground/40">{l.percent}%</span>
+                    <span className="text-[#d8e1f0]">{l.name}</span>
+                    <span className="text-[#7c89a3]">{l.percent}%</span>
                   </div>
                 ))}
               </div>

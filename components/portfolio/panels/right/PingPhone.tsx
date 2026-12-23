@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
 import { PanelHeader, CollapsibleContent } from "../../layout/PanelHeader";
 
 export function PingPhone() {
@@ -21,36 +20,37 @@ export function PingPhone() {
   };
 
   return (
-    <div className="p-4 h-full flex flex-col">
+    <div className="px-4 py-3 flex flex-col">
       <PanelHeader
-        title="Ping My Phone"
+        title="Ping phone"
+        tone="crimson"
         collapsed={collapsed}
         onToggle={() => setCollapsed((c) => !c)}
       />
       <CollapsibleContent collapsed={collapsed}>
-        <div className="mt-2 flex-1">
+        <div className="mt-2.5 pb-1.5 pr-1">
           {status === "sent" ? (
-            <div className="text-xs text-accent font-mono">pinged.</div>
+            <div className="text-xs text-[#8cb8f8] font-mono">ping sent.</div>
           ) : status === "cooldown" ? (
-            <div className="text-xs text-muted-foreground">
-              cooldown — try again in a bit
+            <div className="text-xs text-muted-foreground font-mono">
+              cooldown — try again shortly
             </div>
           ) : (
-            <div className="flex flex-col gap-2">
+            <div className="flex gap-2">
               <input
-                placeholder="optional message"
+                placeholder="optional note"
                 value={message}
                 onChange={(e) => setMessage(e.target.value)}
-                className="h-7 w-full rounded-md border border-input bg-transparent px-3 py-1 text-xs shadow-xs outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] dark:bg-input/30"
+                className="deck-input h-8 flex-1 min-w-0 px-2.5 text-xs font-mono placeholder:text-[#626e87]"
               />
-              <Button
+              {/* Signature oxblood/crimson mechanical action keycap */}
+              <button
+                type="button"
                 onClick={handlePing}
-                size="sm"
-                variant="outline"
-                className="h-7 text-xs"
+                className="keycap-crimson h-8 px-3.5 text-xs font-mono font-semibold shrink-0 cursor-pointer"
               >
-                ping
-              </Button>
+                PING
+              </button>
             </div>
           )}
         </div>

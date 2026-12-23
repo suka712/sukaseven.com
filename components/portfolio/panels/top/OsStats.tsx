@@ -7,39 +7,43 @@ interface WakatimeData {
 }
 
 const OS_LABELS: Record<string, string> = {
-  Linux: "Arch Linux",
-  Mac: "MacOS",
+  Linux: "Arch",
+  Mac: "macOS",
 };
+
+const DEFAULT_OS = [
+  { name: "Linux", text: "0m" },
+  { name: "Mac", text: "0m" },
+];
 
 export function OsStats() {
   const [data, setData] = useState<WakatimeData | null>(null);
-
-  const defaultOs = [
-    { name: "Linux", text: "0m" },
-    { name: "Mac", text: "0m" },
-  ];
 
   useEffect(() => {
     fetch("/api/wakatime")
       .then((r) => r.json())
       .then((d) => {
-        if (d.error || !d.os?.length) setData({ os: defaultOs });
+        if (d.error || !d.os?.length) setData({ os: DEFAULT_OS });
         else setData(d);
       })
-      .catch(() => setData({ os: defaultOs }));
+      .catch(() => setData({ os: DEFAULT_OS }));
   }, []);
 
   return (
-    <div className="h-11 glow-border flex flex-col justify-center gap-2 rounded-xl panel-surface px-4 py-3 shrink-0 overflow-hidden font-mono text-sm">
+    <div className="deck-strip h-11 flex items-center px-3.5 overflow-hidden font-mono text-xs tabular-nums">
       {!data ? (
-        <span className="text-muted-foreground text-xs">loading...</span>
+        <span className="text-muted-foreground/70">loading…</span>
       ) : (
-        <div className="flex items-center gap-3">
-          {data.os.map((o) => (
+        <div className="flex items-center gap-3 min-w-0">
+          {data.os.map((o, idx) => (
             <div key={o.name} className="flex items-center gap-1.5 whitespace-nowrap">
-              <span className="size-2 rounded-full bg-accent shrink-0 live-dot" />
+              <span
+                className={`size-1.5 rounded-full shrink-0 ${
+                  idx === 0 ? "bg-[#8cb8f8]" : "bg-[#5884c8]"
+                }`}
+              />
               <span className="text-muted-foreground">{OS_LABELS[o.name] ?? o.name}</span>
-              <span className="text-foreground">{o.text}</span>
+              <span className="text-foreground font-medium">{o.text}</span>
             </div>
           ))}
         </div>

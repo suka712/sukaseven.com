@@ -1,5 +1,5 @@
-import { LandingPage } from "@/components/landing/LandingPage";
+import { PortfolioLayout } from "@/components/portfolio/layout/PortfolioLayout";
 
 export default function Home() {
-  return <LandingPage />;
+  return <PortfolioLayout />;
 }

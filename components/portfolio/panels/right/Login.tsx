@@ -1,9 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
-import { LogIn, LogOut } from "lucide-react";
+import { LogIn, LogOut, ArrowUpRight } from "lucide-react";
 import { PanelHeader, CollapsibleContent } from "../../layout/PanelHeader";
 
 type Step = "login" | "authed";
@@ -65,50 +63,51 @@ export function Login() {
     }
   };
 
-  const handleSubmit = (e: React.SubmitEvent) => {
+  const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     login();
   };
 
-  const headerTitle = step === "authed" ? email : (
-    <>
-      Login {error && (
-        <span className="text-[10px] text-destructive shrink-0">{error}</span>
-      )}
-    </>
-  );
-
   if (step === "authed") {
     return (
-      <div className="p-4 h-full flex flex-col">
+      <div className="px-4 py-3 flex flex-col">
         <PanelHeader
-          title={headerTitle}
+          title={email}
+          tone="katana"
           collapsed={collapsed}
           onToggle={() => setCollapsed((c) => !c)}
         />
         <CollapsibleContent collapsed={collapsed}>
-          <div className="flex-1 flex flex-col mt-3">
-            <div className="flex-1 flex items-center gap-2">
-              <Button
-                size="sm" variant="outline" className="h-7 text-xs flex-1" asChild
+          <div className="flex flex-col gap-2.5 mt-3 pb-1">
+            <div className="grid grid-cols-2 gap-2">
+              <a
+                href="https://anyu.sukaseven.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="keycap-steel h-8 flex items-center justify-center gap-1 text-xs font-mono font-medium"
               >
-                <a href="https://anyu.sukaseven.com">anyu</a>
-              </Button>
-              <Button
-                size="sm" variant="outline" className="h-7 text-xs flex-1" asChild
+                anyu
+                <ArrowUpRight className="size-3" />
+              </a>
+              <a
+                href="https://tldraw.sukaseven.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="keycap-steel h-8 flex items-center justify-center gap-1 text-xs font-mono font-medium"
               >
-                <a href="https://tldraw.sukaseven.com">tldraw</a>
-              </Button>
+                tldraw
+                <ArrowUpRight className="size-3" />
+              </a>
             </div>
-            <Button
-              size="sm" variant="outline"
+            <button
+              type="button"
               onClick={logout}
               disabled={loading}
-              className="h-7 text-xs gap-1.5 w-full mt-2"
+              className="keycap h-8 text-xs font-mono flex items-center justify-center gap-1.5 w-full cursor-pointer disabled:opacity-50"
             >
               <LogOut className="size-3" />
-              logout
-            </Button>
+              sign out
+            </button>
           </div>
         </CollapsibleContent>
       </div>
@@ -116,42 +115,43 @@ export function Login() {
   }
 
   return (
-    <div className="p-4 h-full flex flex-col">
+    <div className="px-4 py-3 flex flex-col">
       <PanelHeader
-        title={headerTitle}
+        title="Access"
+        rightSlot={
+          error ? (
+            <span className="text-[10px] font-mono text-[#e05d6d]">{error}</span>
+          ) : undefined
+        }
         collapsed={collapsed}
         onToggle={() => setCollapsed((c) => !c)}
       />
       <CollapsibleContent collapsed={collapsed}>
-        <form onSubmit={handleSubmit} className="flex flex-col gap-2 flex-1 mt-3">
-          <Input
+        <form onSubmit={handleSubmit} className="flex flex-col gap-2 mt-2.5 pb-1.5 pr-1">
+          <input
             placeholder="email"
             type="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             required
-            className="flex-1 text-xs w-full"
+            className="deck-input h-8 px-2.5 text-xs font-mono placeholder:text-[#626e87] w-full"
           />
-          <Input
+          <input
             placeholder="passcode"
             type="password"
             value={passcode}
             onChange={(e) => setPasscode(e.target.value)}
             required
-            className="flex-1 text-xs w-full"
+            className="deck-input h-8 px-2.5 text-xs font-mono placeholder:text-[#626e87] w-full"
           />
-          <div className="flex items-center gap-1">
-            <Button
-              type="submit"
-              size="sm"
-              variant="outline"
-              disabled={loading}
-              className="h-7 text-xs gap-1.5 flex-1"
-            >
-              <LogIn className="size-3" />
-              {loading ? "..." : "login"}
-            </Button>
-          </div>
+          <button
+            type="submit"
+            disabled={loading}
+            className="keycap-steel h-8 text-xs font-mono font-medium flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
+          >
+            <LogIn className="size-3" />
+            {loading ? "authenticating…" : "sign in"}
+          </button>
         </form>
       </CollapsibleContent>
     </div>
