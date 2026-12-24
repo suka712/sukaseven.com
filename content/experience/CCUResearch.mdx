@@ -6,9 +6,11 @@ github: "https://github.com/suka712/wanderscript-text-to-motion"
 tech: ["Python", "PyTorch", "VQ-VAE", "Transformers", "3D Motion", "A*"]
 ---
 
+**[read the case study: movement faster than real time](/work/wanderscript)**
+
 ## what it is
 
-research assistant work at National Chung Cheng University (CCU) building **Wanderscript** — an interactive 3-D human motion character living inside apartments that executes live, interruptible commands (`walk`, `sit`, `lie`, `getup`, `hold`, `reach`) in real time.
+research assistant work at National Chung Cheng University (CCU) building **Wanderscript** — an interactive 3-D human motion character living inside apartments that follows live commands (`walk`, `sit`, `lie`, `getup`, `hold`, and an experimental `reach`) in real time.
 
 ## architecture
 
@@ -17,10 +19,9 @@ research assistant work at National Chung Cheng University (CCU) building **Wand
 - **decoders** — streaming decoder for walking/resting plus a contact-aware interaction decoder (`contact_dec9`) that reads 3-D room geometry for sitting and lying down
 - **live loop & browser demo** — streams frames ahead of playback and cuts/re-plans mid-motion when a new command arrives
 
-## evaluation (48 held-out TRUMANS sessions)
+## numbers
 
-- **speed:** 10–25× faster than real time on an RTX 4090 (~1.0–1.3 s command latency)
-- **contact benchmark:** 89% sit success, 69% lie-down success on held-out apartments (unfiltered demos)
+speed, reaction time and success rates, with the conditions each was measured under, are in the [case study](/work/wanderscript).
 
 ## links
 
