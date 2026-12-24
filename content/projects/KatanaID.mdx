@@ -7,6 +7,8 @@ github: "https://github.com/suka712/katana-id"
 tech: ["Go", "PostgreSQL", "NATS JetStream", "ClickHouse", "React", "Terraform"]
 ---
 
+**[read the case study: five minutes of permission](/work/katanaid)**
+
 ## what it is
 
 katanaid issues short-lived, task-scoped tokens for AI agents so downstream tools know which agent is calling, who it acts for, and what it is allowed to do. instead of handing an agent a user's long-lived API key, a user grants scopes on named tools and the agent exchanges that grant for a 5-minute Ed25519-signed JWT (RFC 8693).
@@ -14,17 +16,13 @@ katanaid issues short-lived, task-scoped tokens for AI agents so downstream tool
 ## how it works
 
 - **API server & Go verifier** — issues Ed25519-signed JWTs (`katana-verifier` or in-process Go library) verified locally via JWKS with an optional compiled policy engine
-- **instant revocation** — revoking a token, grant, or agent pushes over NATS JetStream (and HTTPS for external verifiers) across all verifier replicas
+- **instant revocation** — revoking a token, grant, or agent is pushed to every connected verifier, over NATS JetStream inside the network and a public HTTPS feed outside it
 - **audit pipeline** — `katana-audit` streams every allow/deny decision into ClickHouse
 - **web client** — React + TypeScript + Vite + Tailwind at [katanaid.com](https://katanaid.com), with Terraform infra for AWS
 
-## measured locally (M2 Air)
+## numbers
 
-- **HTTP verification:** 20,000 req/s — p50 0.10 ms, p99 0.23 ms
-- **in-process verification:** 36.5M/s cached / 107k/s new on 8 cores
-- **revocation fanout (50 verifiers):** p99 6.3 ms each
-- **policy evaluation (21 rules):** p50 0.17 µs (56–73× faster than OPA)
-- **ClickHouse audit ingestion:** 250,000 events/s sustained for 10 minutes (150M stored, none lost)
+benchmarks, with the conditions each was measured under, are in the [case study](/work/katanaid).
 
 ## links
 

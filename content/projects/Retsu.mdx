@@ -6,6 +6,8 @@ github: "https://github.com/suka712/retsu"
 tech: ["Go", "Raft", "gRPC", "Prometheus", "mTLS"]
 ---
 
+**[read the case study: i tried to make it lose a job](/work/retsu)**
+
 ## what it is
 
 retsu is a fault-tolerant distributed job queue written in Go. every enqueue, lease, settlement, timer tick, and cron fire is replicated through a single Raft log (`hashicorp/raft` on `raft-wal`), so accepted jobs survive minority node loss with no Redis or PostgreSQL required.
@@ -17,11 +19,9 @@ retsu is a fault-tolerant distributed job queue written in Go. every enqueue, le
 - **adaptive fsync batching** — batches concurrent operations automatically while entries are in flight, keeping idle latency low and peak throughput high
 - **exactly-once client retries** — numbered client requests deduplicated through leader failover
 
-## chaos testing & benchmarks
+## testing & numbers
 
-- **chaos soak (race detector, 3×4m):** 357 injected faults (network partitions, `SIGKILL`, `SIGSTOP`), 664,162 accepted jobs — zero lost, zero duplicated, all replicas identical
-- **real multi-node SSH chaos:** 17 faults across 3 machines on 2 networks, 30,610 jobs — zero loss or divergence
-- **single-machine 3-node cluster:** 45,300 jobs/s (256 callers) and 209,000 jobs/s batched; leader failover recovery median 0.63 s at 300 ms election timeout
+fault tests and benchmarks, on one laptop and on three real machines, are in the [case study](/work/retsu).
 
 ## links
 
