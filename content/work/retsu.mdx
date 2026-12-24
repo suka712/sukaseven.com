@@ -1,0 +1,100 @@
+---
+title: "I tried to make it lose a job"
+description: "A queue is only as good as the faults it survives."
+project: "Retsu"
+status: "live"
+github: "https://github.com/suka712/retsu"
+facts:
+  - label: "What it is"
+    value: "A replicated job queue in one Go binary"
+  - label: "Licence"
+    value: "MIT, open source"
+  - label: "Status"
+    value: "Running as a three-node cluster on my own machines"
+tech: ["Go", "Raft", "gRPC", "Prometheus", "Grafana"]
+---
+
+## The problem
+
+An app hands a job to a queue: send this email, resize this photo, charge this card. The queue says "done". A second later, the machine it runs on dies.
+
+Was the job lost? If another machine takes over, will the job run twice? Most of the time nobody has to know. Retsu is a queue built around having an answer.
+
+It needs nothing beside it, no Redis and no Postgres. It handles retries, a dead-letter queue for jobs that keep failing, priorities, delayed jobs and cron schedules. There's a Go library and a command-line tool.
+
+## How it works
+
+Retsu runs on three machines that keep the same log. Adding a job, handing it to a worker, recording its result, firing a timer: each is one entry in that log. The machines use Raft, a well-known method for agreeing on the order of entries.
+
+<CommitSequence />
+
+One machine leads. It says "accepted" only when two of the three have the entry on disk. So any one machine can die, and a survivor still has every job that was accepted.
+
+## Decision: the state never reads a clock
+
+A queue is full of times: when a retry is due, when a worker has held a job too long. If each machine checked its own clock, they would slowly disagree.
+
+So the leader stamps its time on every entry, and the others use that. Even the random part of a retry delay is a hash, not a random number. Every copy reaches the same state, including one rebuilt from a snapshot.
+
+**What it costs:** time only moves when an entry arrives, so the leader has to write one whenever a timer is due.
+
+## Decision: at least once, with a token
+
+A worker takes a job, freezes for a minute, and wakes up believing it still holds it. By then another worker has the job.
+
+Each time Retsu hands a job out, it attaches a number that only goes up. The worker that froze comes back with the old number, and its result is refused.
+
+**What it costs:** a job can still run twice, so the code that handles it has to be safe to repeat. Retsu doesn't promise "exactly once", because a queue can't control what a worker did before it froze.
+
+## Decision: let batches form by themselves
+
+Writing to disk takes about as long for one job as for a thousand. So Retsu lets two batches be on their way at once. While both are busy, new jobs collect in the next one. Batches grow under load, and an idle queue adds no wait.
+
+Allowing four at once sounds faster. It was 45% slower, because the same work became more, smaller disk writes.
+
+## How it was tested
+
+The tests run producers and workers against a cluster while breaking it. They cut the network, sometimes in one direction only. They kill the leader, a follower, or every machine at once. They freeze the leader so that it wakes up still thinking it's in charge.
+
+Then the cluster heals, and every accepted job is checked. Did it finish? Did any request create two jobs? Do all the copies agree?
+
+Across three four-minute runs there were 357 faults and 664,162 accepted jobs. None were lost and none were duplicated.
+
+A test that always passes proves little, so three bugs were planted to see if it would notice. One replayed retried requests, one said "accepted" too early, and one read the local clock. It caught all three.
+
+Losing the leader is the fault an app would notice, because nothing can be accepted until the others elect a new one:
+
+<FailoverChart />
+
+## What broke
+
+The faults also exposed two problems in the libraries underneath.
+
+The first was a deadlock in hashicorp/raft 1.8.0. Its pipeline for sending entries could get stuck, which hung a shutdown and could stop a follower from receiving anything. Retsu now runs with that pipeline off, at no measurable cost.
+
+The second was quieter. After one failed write, such as on a full disk, the log library can't write again until it's reopened. A machine in that state kept voting in elections but could never catch up, and enough of them would cost the cluster its majority. Now a machine that can't write its log stops, and restarts once there's space.
+
+## Numbers
+
+<Measured on="Measured in December 2026. The real-machine runs used two laptops and a home server on a private network, 9 to 15 ms apart. The laptop speeds had all three nodes, the clients and the workers on one i5-11300H.">
+
+| What | Result | Conditions |
+|---|---|---|
+| Faults on real machines | **30,610 jobs**, none lost | 17 faults in 90 seconds, three machines on two networks |
+| Faults on one machine | **664,162 jobs**, none lost | 357 faults over three four-minute runs, with three or five nodes on one computer |
+| Adding jobs, real machines | **4,550/s** | 256 callers, one job per call, 281 ms p99 |
+| Adding jobs, one laptop | **45,300/s** | Same workload, 12.1 ms p99 |
+| Recovery after losing the leader | **2.1 s** median | Default settings, 10 kills on one laptop. 0.63 s with a 300 ms election timeout |
+
+</Measured>
+
+"None lost" means every accepted job finished. It doesn't mean every job ran only once.
+
+## Limits
+
+- Every job is held in memory, on every machine.
+- More machines make it safer, not faster.
+- Power loss, disk corruption and clocks that jump haven't been tested.
+- If two of the three machines are down, it stops accepting jobs until one is back.
+- Priority is strict, so a constant stream of urgent jobs starves the rest.
+- The library that stores the log still calls itself experimental.

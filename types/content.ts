@@ -6,6 +6,9 @@ export interface ContentFrontmatter {
   url?: string;
   github?: string;
   tech?: string[];
+  /** Case studies only: the project the study is about, and its facts strip. */
+  project?: string;
+  facts?: { label: string; value: string }[];
 }
 
 export interface ContentData {
