@@ -1,0 +1,85 @@
+---
+title: "Movement faster than real time"
+description: "It generates movement 10 to 25 times faster than it plays. It still takes a second to react, and that second is there on purpose."
+project: "Wanderscript"
+status: "live"
+github: "https://github.com/suka712/wanderscript-text-to-motion"
+facts:
+  - label: "What it is"
+    value: "A 3D character you direct live"
+  - label: "My role"
+    value: "Research assistant"
+  - label: "Where"
+    value: "National Chung Cheng University, Taiwan"
+tech: ["Python", "PyTorch", "VQ-VAE", "Transformers", "A*", "three.js"]
+---
+
+## The problem
+
+Computers can already generate a person walking or sitting down, usually in empty space and as a finished clip. Wanderscript puts a character in a 3D apartment and lets you direct it live. Click the floor and it walks there. Click a seat and it walks over, turns and sits. Change your mind while it's walking and it changes course.
+
+For that, movement has to be made faster than it's watched, and it has to fit the room.
+
+## How it works
+
+1. **A planner finds the way.** It routes around the furniture and picks where to stand before sitting.
+2. **A model writes the movement.** It produces a string of tokens, a bit like words in a sentence, each worth 0.2 seconds.
+3. **A decoder turns tokens into a body.** It reads the shape of the room as it goes.
+
+On one RTX 4090, a piece of movement took about 45 ms to generate. Overall that's 10 to 25 times faster than real time, and 14 to 18 times in the live browser demo.
+
+## Why it still takes a second to react
+
+If a piece takes 45 ms, why wait a second? Because the wait isn't computing time.
+
+The decoder smooths each moment using the tokens around it, including the ones that come after. In the original decoder, adding new movement could shift frames that were already made by 26 cm or more. Live, you'd see the character jump.
+
+So a new decoder looks only a fixed distance ahead. Once that much movement exists, a frame is final and safe to show. How far ahead was the choice:
+
+<Measured on="Drift is how far the body slides from the recording over two seconds. The original decoder, which sees everything, drifts 10 cm.">
+
+| Looks ahead | Reaction | Drift |
+|---|---|---|
+| 0.4 s ahead | reacts in about 0.6 s | drifts 20 cm |
+| **0.8 s ahead** | **reacts in about 1.0 s** | **drifts 15 cm** |
+| 1.6 s ahead | reacts in about 1.8 s | drifts 11 cm |
+
+</Measured>
+
+The demo uses 0.8 seconds for walking. Sitting and lying down can't be interrupted, so they use a decoder that sees the whole movement and is more accurate.
+
+**What it costs:** a command given mid-walk takes about 1.0 to 1.3 seconds to show. A faster graphics card wouldn't change that much.
+
+## Sitting on the actual chair
+
+Speed is no use if the character sits beside the chair. The tokens lose some position, so the decoder is also told where the seat is. It was then trained on the model's own imperfect output, and penalised for passing through furniture or missing the seat.
+
+In 48 live sessions, successful sits rose from 52% to 89%, and lie-downs from 40% to 69%.
+
+## What broke
+
+In October, the scores turned out to be too good. Recordings from the test apartments had ended up in the training data. Everything was rebuilt from clean data, and the first clean scores were lower. The figures on this page for sitting and lying come from after the rebuild.
+
+The rule that came out of it: before trusting a score, feed it the right answer. If real recorded movement scores badly, the test is broken, not the model.
+
+## Numbers
+
+<Measured on="Measured in October and November 2026 on one RTX 4090. The apartments were kept out of the training data but also used to choose between versions, so expect somewhat lower results in completely new rooms.">
+
+| What | Result | Conditions |
+|---|---|---|
+| Speed | **10 to 25×** real time | 14 to 18× in the live browser demo |
+| One piece of movement | **45 ms** | Average over 12 sequences, not live, on an earlier version |
+| Reaction to a command | **1.0 to 1.3 s** | Given mid-walk |
+| Sits that succeed | **89%** | 48 live sessions. 75% on a stricter setting |
+| Lie-downs that succeed | **69%** | Same sessions. 58% on the stricter setting |
+| Reaching for a point | **27%** | Experimental, 168 attempts. Recorded people: 96% |
+
+</Measured>
+
+## Limits
+
+- When it reaches for something, the wrist ends about 13 cm off.
+- Lie-downs often end about 50 degrees off the right angle.
+- About 5% of sits end in the air.
+- It takes a fixed set of commands. It doesn't follow free text such as "jump".
