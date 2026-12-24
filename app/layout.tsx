@@ -14,6 +14,7 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://sukaseven.com"),
   title: "sukaseven.com",
   description: "lab dashboard / war room",
 };

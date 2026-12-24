@@ -699,6 +699,164 @@
   margin: 1.5rem 0;
 }
 
+/* ── Case studies (/work) ────────────────────────────────────── */
+.prose-work {
+  font-size: 1.0625rem;
+  line-height: 1.7;
+}
+
+.prose-work > * {
+  max-width: 66ch;
+}
+
+.prose-work > .work-figure {
+  max-width: none;
+}
+
+.prose-work h2 {
+  font-size: 1.5rem;
+  letter-spacing: -0.02em;
+  margin-top: 3rem;
+  text-wrap: balance;
+}
+
+.work-figure {
+  margin: 1.75rem 0 2rem;
+  padding: 1.25rem;
+  background-color: #0a101d;
+  border: 1px solid #24395c;
+  border-radius: 0.75rem;
+}
+
+.work-figure figcaption,
+.prose-work .work-conditions {
+  font-size: 0.875rem;
+  line-height: 1.55;
+  color: #95aacb;
+}
+
+.work-figure figcaption {
+  margin-top: 1.1rem;
+}
+
+.work-measured table {
+  width: 100%;
+  min-width: 34rem;
+  border-collapse: collapse;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+.work-measured th,
+.work-measured td {
+  text-align: left;
+  vertical-align: top;
+  padding: 0.7rem 1rem 0.7rem 0;
+  border-bottom: 1px solid #1b2b47;
+}
+
+.work-measured th {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: #8299c0;
+}
+
+.work-measured tr:last-child td {
+  border-bottom: none;
+}
+
+.work-measured td:nth-child(2) {
+  white-space: nowrap;
+}
+
+.prose-work .work-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.prose-work .work-steps li {
+  margin: 0;
+  padding: 0.5rem 0;
+  font-size: 0.9375rem;
+  line-height: 1.45;
+  border-bottom: 1px solid #1b2b47;
+}
+
+.prose-work .work-steps li:last-child {
+  border-bottom: none;
+}
+
+.work-steps span {
+  display: block;
+  font-size: 0.8125rem;
+}
+
+.work-claims > div {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  gap: 0.15rem 1.25rem;
+  padding: 0.55rem 0;
+  border-bottom: 1px solid #1b2b47;
+}
+
+.work-claims > div:last-child {
+  border-bottom: none;
+}
+
+.work-claims dt {
+  font-family: var(--font-jetbrains-mono), monospace;
+  font-size: 0.875rem;
+  color: #aecaf5;
+}
+
+.work-claims dt span {
+  color: #f3f7ff;
+  font-weight: 600;
+  margin-right: 0.4rem;
+}
+
+.work-claims dd {
+  font-size: 0.9375rem;
+}
+
+@media (max-width: 639px) {
+  .work-figure {
+    padding: 1rem;
+  }
+
+  .work-claims > div {
+    grid-template-columns: 1fr;
+  }
+
+  /* Each row of a numbers table becomes a block, so conditions stay in view. */
+  .work-measured table,
+  .work-measured tbody,
+  .work-measured tr,
+  .work-measured td {
+    display: block;
+    min-width: 0;
+  }
+
+  .work-measured thead {
+    display: none;
+  }
+
+  .work-measured tr {
+    padding: 0.8rem 0;
+    border-bottom: 1px solid #1b2b47;
+  }
+
+  .work-measured tr:last-child {
+    border-bottom: none;
+  }
+
+  .work-measured td {
+    padding: 0.1rem 0;
+    border-bottom: none;
+  }
+}
+
 /* ── Mobile layout ───────────────────────────────────────────── */
 .mobile-nav-safe-area {
   padding-bottom: max(0.375rem, env(safe-area-inset-bottom));

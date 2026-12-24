@@ -1,0 +1,76 @@
+---
+title: "Finding a study buddy is easy. Meeting one isn't."
+description: "Matching was easy. Getting students to meet was the hard part."
+project: "Caphene"
+status: "live"
+url: "https://caphene.space"
+github: "https://github.com/suka712/caphene"
+facts:
+  - label: "My role"
+    value: "Lead developer"
+  - label: "With"
+    value: "Anh D Tran, Vo Quang Chien and four other contributors"
+  - label: "Status"
+    value: "Live for FPT University students in Ho Chi Minh City"
+tech: ["Nuxt", "Express", "Socket.IO", "LiveKit", "PostgreSQL", "Redis", "Go", "Terraform", "AWS"]
+---
+
+## The problem
+
+A lecture hall is full of people who would get along. Two of them like the same music and are stuck on the same assignment, and they sit three rows apart all term without speaking.
+
+Caphene is for them. You fill in a profile with your major, your goals, your interests and how you like to study. It suggests people, and if you both say yes, you can talk.
+
+That part can take seconds. Two people who have matched still haven't met, and the rest of the app is about that gap.
+
+## How it works
+
+1. **You get 15 suggestions a day.** Swipe yes or no on each.
+2. **A match opens a chat.** Messages arrive live, with a browser notification if you're elsewhere.
+3. **A class gives you a reason to meet.** Anyone can start one, invite friends with a link, chat as a group and plan study sessions.
+4. **A call is there when a room isn't.** Voice, video and screen sharing work one to one or in a class.
+
+There's also a directory of students who chose to make their profile public.
+
+## Decision: a daily batch
+
+Your 15 people are picked once and stay the same all day. The list is stored in Postgres, so it survives a restart, and copied to Redis, so opening the app again doesn't mean choosing again.
+
+Two requests can arrive together, such as from two open tabs, and both try to create the day's list. The database allows one list per person per day. The slower request loses and reads the list that won.
+
+**What it costs:** someone who joins at noon isn't in the lists already made for that day. Most people can first be shown them the next day. That day starts at 7 in the morning in Vietnam, because the server counts in UTC.
+
+## Decision: rank people, but leave room for chance
+
+A small Go program prepares the next day's lists overnight. People in your classes count most, then shared goals and the same major, then your year, interests and study style. Someone who was active this week gets a boost, since they're more likely to answer.
+
+<BatchFigure />
+
+Two rules keep the ranking from closing in on itself. Every fifth suggestion is random, so you also meet someone unlike you. And a person who has already been shown to many others starts to rank lower, so the same few profiles don't fill everyone's list.
+
+**What it costs:** it's one more thing that can fail. If the lists aren't there in the morning, the app picks up to 15 people at random instead.
+
+## What broke
+
+A deploy failed because the compiler ran out of memory on the server.
+
+The API runs on one small server, and that server compiles its own code. Adding monitoring brought in a large set of type definitions. Compiling with them needed about 330 MB, and Node was allowed 256. The version before was already at the limit.
+
+A bigger server would have hidden it. Instead, the server now compiles without loading every library's types, which takes about 95 MB and produces the same files. The full type check still runs before a deploy, on a different machine. That machine also compiles the app with only 128 MB allowed, so the next time it grows too big, a check fails and not a deploy.
+
+## Numbers
+
+<Measured on="Taken from the code and the build in December 2026.">
+
+| What | Result | Conditions |
+|---|---|---|
+| Suggestions | **15 a day** | For each person, one in five picked at random |
+| Memory to compile the server | **95 MB** | Down from about 330 MB, with the same output |
+
+</Measured>
+
+## Limits
+
+- A suggestion is only as good as the profile behind it. Nothing learns yet from who ends up talking.
+- The API is one server, and a deploy restarts it.
+- Matches are easy to count. Whether two people met isn't something the app can see.

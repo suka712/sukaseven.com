@@ -1,0 +1,100 @@
+---
+title: "Five minutes of permission"
+description: "An agent shouldn't hold your API key. It should hold five minutes of your permission."
+project: "KatanaID"
+status: "live"
+url: "https://katanaid.com"
+github: "https://github.com/suka712/katana-id"
+facts:
+  - label: "What it is"
+    value: "Short-lived, revocable tokens for AI agents"
+  - label: "With"
+    value: "Anh D Tran"
+  - label: "Status"
+    value: "Live, early, no user console yet"
+tech: ["Go", "PostgreSQL", "Redis", "NATS JetStream", "ClickHouse", "React", "Terraform", "AWS"]
+---
+
+## The problem
+
+An AI agent books a meeting for you. At the other end, a calendar receives the request. It should know three things: which agent this is, who it acts for, and whether it may do this now.
+
+If the agent carries your API key, the calendar learns none of them. It only sees you. The key keeps working until someone replaces it, and you can't take back just the agent's share of it.
+
+KatanaID gives the agent a signed token instead. Each token is for one task at one tool. It lasts five minutes, and you can revoke it sooner.
+
+## How it works
+
+<AgentSequence />
+
+1. **You grant.** You name an agent, the actions it may take and the tools it may use. You get a secret to hand to that agent.
+2. **The agent trades.** For each task it swaps the grant for a five-minute token, using OAuth token exchange (RFC 8693). It can't ask for more than you granted.
+3. **The tool checks.** The calendar verifies the signature itself, with KatanaID's public keys. A token made for the calendar is refused everywhere else.
+4. **You revoke.** You can end one token, one grant, one agent, or every token issued in your name. KatanaID tells every connected verifier.
+
+This is what the calendar reads:
+
+<DecodedToken />
+
+## Decision: check locally, push revocations
+
+The simple design is for every tool to ask KatanaID about every call. Then each tool is only as fast and as available as KatanaID. So verifiers check tokens on their own, and KatanaID pushes them the one thing they can't work out alone: what has been revoked.
+
+A verifier opens a connection to a public feed and keeps it open. The feed names tokens, agents and people only by hash, so following it doesn't tell a stranger who revoked what.
+
+**What it costs:** a verifier that loses the feed doesn't hear about new revocations. By default it carries on, so a revoked token could work there until its five minutes run out. A stricter setting refuses every token once the verifier has been cut off for too long. The tool's owner has to choose which failure they prefer.
+
+## Decision: work with SPIFFE
+
+SPIFFE is an open standard for proving which program is calling. It doesn't cover which person the program is acting for, or what that person agreed to. KatanaID covers that half.
+
+SPIFFE also covers KatanaID's weakest point. On its own, a grant's secret is enough to act as the agent. A grant can instead name a SPIFFE workload, and then a stolen secret is useless without that workload's identity as well.
+
+**What it costs:** SPIFFE needs its own infrastructure wherever the agent runs. An assistant on someone's laptop usually has none, so the binding is optional and the plain secret remains the default.
+
+## Decision: one $5 server
+
+The API runs on a single small AWS server: three replicas behind nginx, with Redis for rate limits and fresh revocations. The database is hosted separately. A version without a single point of failure is written in Terraform too, at about $70 a month.
+
+A test on my laptop kills one replica and then Redis while the system is under load. In the recorded run, none of the 30,000 checks or 136 token round trips failed.
+
+**What it costs:** if the server itself goes down, so does the API. Tools that check tokens locally can carry on, but no agent can get a new token until it's back.
+
+## What broke
+
+KatanaID can record every decision a verifier makes: which agent, for whom, and which rule allowed or refused it. An audit log that loses entries without saying so is worse than none, so its benchmark counts what went in against what came out.
+
+The first version failed that count. Of 15 million events, 3,558,871 had been acknowledged and never stored.
+
+<AuditChart />
+
+The part that moves events into the database assumed batches arrive in order. Near a deadline it asked the queue for work with waits as short as a millisecond, and some batches were delivered to requests that had already expired. Two minutes later the queue sent them again. They now looked old, so they were taken for batches already stored, and acknowledged.
+
+The fix was to stop assuming any order. Each batch is now tracked as on its way or stored, and it's acknowledged only once the database has it. At 250,000 events a second for ten minutes, all 150 million were then stored, each exactly once.
+
+At twice that rate the laptop couldn't keep up for ten minutes, and the worst run dropped 77.2 million of 300 million events. The database held exactly the rest, and every dropped event was counted. The log can still fall behind under load, but it now says so.
+
+## Numbers
+
+<Measured on="Measured in December 2026 on one M2 MacBook Air, which ran the load and the servers together. These are benchmarks, not production traffic.">
+
+| What | Result | Conditions |
+|---|---|---|
+| Revocation reaching a verifier | **6.3 ms** p99 | 50 verifiers on the internal message bus, 100 revocations/s. All 50 had it within 8.9 ms p99 |
+| Audit events stored | **250,000/s** | Held for 10 minutes: 150 million events, none lost or duplicated. At 500,000/s it kept up for one minute, not ten |
+| Policy decision | **0.17 µs** median | 21 rules. 56 to 73 times faster than OPA on the same rules |
+| New tokens checked | **107,000/s** | Inside the tool's own process, on 8 cores |
+| Token check over HTTP | **0.23 ms** p99 | 20,000 requests/s for a minute. A second run, on a busier Mac, had a p99 of 123 ms |
+
+</Measured>
+
+The raw results and the method are [in the repository](https://github.com/suka712/katana-id/tree/main/bench).
+
+## Limits
+
+- It runs on one server, and its speed there under load hasn't been measured.
+- Nobody independent has reviewed its security.
+- There's no console. Grants are made through the API.
+- A grant's secret can last up to 90 days. Without a SPIFFE workload attached, whoever holds it can act as that agent, within that grant, until you revoke it.
+- A token works for whoever holds it, at that one tool, until it expires or is revoked.
+- The audit log is built and benchmarked, but it isn't part of the live server's setup.
