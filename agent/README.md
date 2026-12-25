@@ -1,0 +1,76 @@
+# Status agent
+
+Feeds the services panel on sukaseven.com with uptime history and the state of
+three laptops. One small Go program with two jobs:
+
+- `status-agent device` reports this laptop's uptime and battery, then exits.
+- `status-agent checks` is a [Retsu](https://github.com/suka712/retsu) worker. It
+  checks every service in `config/services.ts` and reports the results.
+
+```
+ Retsu cluster ── one job every 5 min ──▶ a worker on any laptop ──▶ services
+                                                   │
+ each laptop ── uptime, battery ──▶ POST /api/status/report ──▶ Redis
+                                                   (signed)        │
+ visitor ──────────────────────────▶ GET /api/status ◀─────────────┘
+```
+
+The laptops only make outgoing connections. Nothing listens on them for this.
+
+## Decisions
+
+**A repeated check counts once.** Retsu delivers a job at least once, so a check
+can run twice. Each result is stored under its five-minute slot, and a repeat
+replaces the first one. No lock or list of seen jobs is needed.
+
+**Unknown is not down.** If the checks stop, services become "unknown" after 12
+minutes, the history shows a gap, and the page goes back to checking for itself.
+
+**An offline laptop accuses nobody.** If no service answers at all, the likely
+cause is the laptop's own network. It reports nothing and the job is retried,
+perhaps by another laptop. A real outage of everything would show as a gap.
+
+**A laptop can only speak for itself.** Each has its own secret, and its identity
+comes from the key that signed the report. The time is inside the signed body,
+and reports more than five minutes old are refused.
+
+**Only chosen names are public.** Names come from `config/devices.ts`. Hostnames
+and addresses are never sent.
+
+## Limits
+
+- Retsu needs a majority, so checks stop while two of the three laptops are off.
+- Response times include the laptop's own internet connection.
+- A service is checked every five minutes. Shorter outages can be missed.
+- Any laptop's key can report service checks. A stolen one could fake them.
+
+## Setup
+
+The site needs three variables. Until they are set, the panel works as it did
+before, checking live on each visit.
+
+| Variable | Value |
+|---|---|
+| `STATUS_REDIS_URL`, `STATUS_REDIS_TOKEN` | An Upstash Redis database's REST address and token |
+| `STATUS_KEYS` | One secret per laptop: `{"laptop-1":"…","laptop-2":"…"}` |
+
+Make each secret with `openssl rand -hex 32`. Each laptop needs:
+
+| Variable | Value |
+|---|---|
+| `STATUS_URL` | `https://sukaseven.com` |
+| `STATUS_KEY`, `STATUS_SECRET` | Its own id and secret from `STATUS_KEYS` |
+| `RETSU_ADDRS`, `RETSU_TOKEN`, `RETSU_CA` | As for the `retsu` command. Only for `checks` |
+| `STATUS_EVERY` | How often to check. Optional, `5m` by default |
+
+Run `device` every five minutes from launchd or a systemd timer, and keep
+`checks` running as a service.
+
+## Tests
+
+```sh
+go test -race ./...     # here
+pnpm test               # in the site's folder
+```
+
+`testdata/signature.json` is checked by both, so the two sides cannot drift apart.
