@@ -1,0 +1,5 @@
+{
+  "secret": "test-secret",
+  "body": "{\"type\":\"device\",\"at\":1767225600000,\"uptimeSeconds\":90061,\"battery\":{\"percent\":39,\"charging\":false}}",
+  "signature": "b9083da7c9a644fb01b9a79631ea5e4560f3e770ad0c7126629fc94544d6b27c"
+}
