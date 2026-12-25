@@ -1,0 +1,6 @@
+[Unit]
+Description=Report this laptop to sukaseven.com
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/share/status-agent/run device

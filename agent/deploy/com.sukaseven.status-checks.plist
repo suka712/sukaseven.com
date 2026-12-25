@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- A launchd agent for macOS: runs while the user is logged in. -->
+<plist version="1.0">
+<dict>
+	<key>Label</key><string>com.sukaseven.status-checks</string>
+	<key>ProgramArguments</key>
+	<array>
+		<string>/bin/sh</string><string>-c</string>
+		<string>exec "$HOME/.local/share/status-agent/run" checks 2>>"$HOME/.local/share/status-agent/log"</string>
+	</array>
+	<key>RunAtLoad</key><true/>
+	<key>KeepAlive</key><true/>
+	<key>ThrottleInterval</key><integer>10</integer>
+</dict>
+</plist>

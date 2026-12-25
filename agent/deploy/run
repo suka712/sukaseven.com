@@ -1,0 +1,17 @@
+#!/bin/sh
+# Starts the agent with its settings. It joins the Retsu cluster through this
+# laptop's own node, whose install holds the token, the CA and every address.
+set -eu
+cd "$(dirname "$0")"
+. ./settings
+STATUS_SECRET=$(cat secret)
+export STATUS_URL STATUS_KEY STATUS_SECRET
+if [ "$1" = checks ]; then
+	retsu=$HOME/.local/share/retsu
+	RETSU_TOKEN=$(cat "$retsu/token")
+	RETSU_CA=$retsu/ca.crt
+	# Every node's address, so losing any one of them does not matter.
+	RETSU_ADDRS=$(grep -oE -e '-peer [^ ]+' "$retsu/run" | sed 's|.*/||' | paste -sd, -)
+	export RETSU_TOKEN RETSU_CA RETSU_ADDRS
+fi
+exec ./status-agent "$1"
