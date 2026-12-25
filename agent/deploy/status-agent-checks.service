@@ -1,0 +1,12 @@
+# A systemd user unit; needs `loginctl enable-linger` to run without a login.
+[Unit]
+Description=Service checks for sukaseven.com
+StartLimitIntervalSec=0
+
+[Service]
+ExecStart=%h/.local/share/status-agent/run checks
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=default.target

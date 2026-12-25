@@ -1,1 +1,3 @@
 /status-agent
+/deploy/laptops.env
+/deploy/secrets/

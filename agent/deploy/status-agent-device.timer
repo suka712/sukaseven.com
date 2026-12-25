@@ -1,0 +1,10 @@
+[Unit]
+Description=Report this laptop to sukaseven.com every five minutes
+
+[Timer]
+OnStartupSec=30
+OnCalendar=*:0/5
+AccuracySec=20
+
+[Install]
+WantedBy=timers.target
