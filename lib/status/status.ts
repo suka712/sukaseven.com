@@ -35,10 +35,8 @@ export type ServiceView = {
 
 export type DeviceView = {
   name: string;
-  online: boolean;
-  seenAt: number | null;
+  /** Null when it has not reported lately, or ever. */
   uptimeSeconds: number | null;
-  battery: DeviceReport["battery"];
 };
 
 export type StatusView = {
@@ -139,20 +137,9 @@ export function buildStatus(
         upChecks,
       };
     }),
-    // Devices that never reported are left out.
-    devices: devices.flatMap(({ id, name }) => {
+    devices: devices.map(({ id, name }) => {
       const d = stored?.devices[id];
-      if (!d) return [];
-      const online = isFresh(d.at);
-      return [
-        {
-          name,
-          online,
-          seenAt: d.at,
-          uptimeSeconds: online ? d.uptimeSeconds : null,
-          battery: online ? d.battery : null,
-        },
-      ];
+      return { name, uptimeSeconds: d && isFresh(d.at) ? d.uptimeSeconds : null };
     }),
   };
 }

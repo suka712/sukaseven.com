@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import { ArrowUpRight } from "lucide-react";
 import { tabs } from "@/content/explorerLinks";
 import type { Tab } from "@/types/portfolio";
+import { LaptopUptimes } from "./LaptopUptimes";
 
 // March 13, 2006 10:30:00.000 AM (UTC+7)
 const TZ_OFFSET_MS = 7 * 60 * 60 * 1000;
@@ -60,6 +61,7 @@ function computeAgeParts(nowMs: number) {
 }
 
 function LiveAge() {
+  const shortRef = useRef<HTMLSpanElement>(null);
   const mainRef = useRef<HTMLSpanElement>(null);
   const msRef = useRef<HTMLSpanElement>(null);
 
@@ -68,10 +70,13 @@ function LiveAge() {
       const { years, months, days, hrs, min, sec, ms } = computeAgeParts(
         Date.now()
       );
+      if (shortRef.current) {
+        shortRef.current.textContent = `${years}y ${months}m`;
+      }
       if (mainRef.current) {
-        mainRef.current.textContent = `${years}y ${months}m ${days}d ${pad2(
-          hrs
-        )}:${pad2(min)}:${pad2(sec)}`;
+        mainRef.current.textContent = `${days}d ${pad2(hrs)}:${pad2(
+          min
+        )}:${pad2(sec)}`;
       }
       if (msRef.current) {
         msRef.current.textContent = `.${pad3(ms)}`;
@@ -102,14 +107,17 @@ function LiveAge() {
   return (
     <div
       title="Born March 13, 2006 at 10:30:00 AM (UTC+7)"
-      className="hidden md:flex items-center gap-1.5 px-2.5 text-[11px] font-mono tabular-nums shrink-0 select-none"
+      className="hidden @min-[51rem]:flex items-center gap-1.5 pr-1.5 @min-[62rem]:px-2.5 text-[11px] font-mono tabular-nums shrink-0 select-none"
     >
       <span className="size-1.5 rounded-full bg-[#82b0f2] live-dot shrink-0" />
-      <span className="text-[#68758f]">aged</span>
-      <span ref={mainRef} className="text-[#c8d5ec]">
+      <span className="hidden @min-[62rem]:inline text-[#68758f]">aged</span>
+      <span ref={shortRef} className="text-[#c8d5ec]">
         —
       </span>
-      <span ref={msRef} className="text-[#82b0f2] -ml-1.5" />
+      <span className="hidden @min-[62rem]:inline">
+        <span ref={mainRef} className="text-[#c8d5ec]" />
+        <span ref={msRef} className="text-[#82b0f2]" />
+      </span>
     </div>
   );
 }
@@ -118,15 +126,18 @@ export const TopTabs = () => {
   return (
     <nav
       aria-label="Workspace navigation"
-      className="deck-strip h-11 w-full flex items-center justify-between gap-2 px-1.5 overflow-x-auto scrollbar-panel"
+      className="@container deck-strip h-11 w-full flex items-center justify-between gap-2 px-1.5 overflow-x-auto scrollbar-panel"
     >
-      <div className="flex items-center gap-1 min-w-0">
+      <div className="h-full flex items-center gap-1 shrink-0 sm:shrink sm:min-w-0 sm:overflow-x-auto scrollbar-panel">
         {tabs.map((tab) => (
           <TabItem key={tab.label} tab={tab} />
         ))}
       </div>
 
-      <LiveAge />
+      <div className="flex items-center gap-3 shrink-0">
+        <LaptopUptimes />
+        <LiveAge />
+      </div>
     </nav>
   );
 };
@@ -146,7 +157,7 @@ const TabItem = ({ tab }: { tab: Tab }) => {
       href={tab.url}
       target={tab.isExternal ? "_blank" : undefined}
       rel={tab.isExternal ? "noopener noreferrer" : undefined}
-      className="h-8 flex items-center gap-1 px-3 rounded-[7px] text-xs font-mono text-[#8e9bb5] hover:text-foreground hover:bg-surface-hover transition-colors duration-150 shrink-0 group"
+      className="h-8 flex items-center gap-1 px-2.5 rounded-[7px] text-xs font-mono text-[#8e9bb5] hover:text-foreground hover:bg-surface-hover transition-colors duration-150 shrink-0 group"
     >
       <span>{tab.label}</span>
       {tab.isExternal && (

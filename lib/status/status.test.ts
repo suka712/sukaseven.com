@@ -136,18 +136,17 @@ test("a device can only report for itself, and only its public name is shown", a
   const { send, view } = setup();
   const report = { type: "device", at: NOW, uptimeSeconds: 7200, battery: { percent: 39.4, charging: false } };
   assert.equal(await send({ ...report, id: "laptop-2", hostname: "secret-host" }), 200);
-  const { devices } = await view();
-  assert.deepEqual(devices, [
-    { name: "Laptop 1", online: true, seenAt: NOW, uptimeSeconds: 7200, battery: { percent: 39, charging: false } },
+  assert.deepEqual((await view()).devices, [
+    { name: "Laptop 1", uptimeSeconds: 7200 },
+    { name: "Laptop 2", uptimeSeconds: null },
   ]);
 });
 
-test("a silent device is offline, and its last battery level is not shown as current", async () => {
+test("a device that goes silent has no uptime", async () => {
   const { send, view, setNow } = setup();
-  await send({ type: "device", at: NOW, uptimeSeconds: 7200, battery: { percent: 39, charging: false } });
+  await send({ type: "device", at: NOW, uptimeSeconds: 7200, battery: null });
   setNow(NOW + HOUR);
-  const [d] = (await view()).devices;
-  assert.deepEqual([d.online, d.seenAt, d.uptimeSeconds, d.battery], [false, NOW, null, null]);
+  assert.equal((await view()).devices[0].uptimeSeconds, null);
 });
 
 test("when checks stop, services are unknown and not down", async () => {

@@ -1,9 +1,10 @@
 # Status agent
 
-Feeds the services panel on sukaseven.com with uptime history and the state of
-three laptops. One small Go program with two jobs:
+Feeds sukaseven.com with the services' uptime history and how long three laptops
+have been on. One small Go program with two jobs:
 
 - `status-agent device` reports this laptop's uptime and battery, then exits.
+  The site shows only the uptime.
 - `status-agent checks` is a [Retsu](https://github.com/suka712/retsu) worker. It
   checks every service in `config/services.ts` and reports the results.
 
@@ -34,8 +35,8 @@ perhaps by another laptop. A real outage of everything would show as a gap.
 comes from the key that signed the report. The time is inside the signed body,
 and reports more than five minutes old are refused.
 
-**Only chosen names are public.** Anyone can see when each laptop is on, by choice. Names come from `config/devices.ts`. Hostnames
-and addresses are never sent.
+**Only chosen names are public.** Anyone can see when each laptop is on, by choice.
+Names come from `config/devices.ts`. Hostnames and addresses are never sent.
 
 ## Limits
 
