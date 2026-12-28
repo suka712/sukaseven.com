@@ -6,10 +6,8 @@ import type { DeviceView, StatusView } from "@/lib/status/status";
 const REFRESH_MS = 60_000;
 
 function formatUptime(seconds: number): string {
-  const minutes = Math.floor(seconds / 60);
-  const hours = Math.floor(minutes / 60);
-  if (hours >= 24) return `${Math.floor(hours / 24)}d ${hours % 24}h`;
-  return hours > 0 ? `${hours}h` : `${minutes}m`;
+  const hours = Math.floor(seconds / 3600);
+  return hours > 0 ? `${hours}h` : "<1h";
 }
 
 export function LaptopUptimes() {
@@ -41,7 +39,7 @@ export function LaptopUptimes() {
     <ul
       aria-label="Laptop uptime"
       title="How long each of my laptops has been on"
-      className="flex items-center gap-2.5 text-[11px] font-mono tabular-nums whitespace-nowrap shrink-0 select-none"
+      className="flex items-center gap-2.5 whitespace-nowrap"
     >
       {laptops.map(({ name, uptimeSeconds }) => (
         <li key={name} className="flex gap-1">

@@ -9,6 +9,7 @@ type CollapsibleSection = "left" | "right";
 interface GridLayoutProps {
   osStats: React.ReactNode;
   tabs: React.ReactNode;
+  personalStats: React.ReactNode;
   lastActive: React.ReactNode;
   leftFileTree: React.ReactNode;
   leftDiff: React.ReactNode;
@@ -73,6 +74,7 @@ function CollapsedRail({
 export const GridLayout = ({
   osStats,
   tabs,
+  personalStats,
   lastActive,
   leftFileTree,
   leftDiff,
@@ -160,6 +162,7 @@ export const GridLayout = ({
       <div className="h-full w-full overflow-hidden">
         <MobileLayout
           tabs={tabs}
+          personalStats={personalStats}
           central={central}
           leftFileTree={leftFileTree}
           leftListening={leftListening}
@@ -264,8 +267,11 @@ export const GridLayout = ({
         )}
       </aside>
 
-      {/* ── Center Row 1: Unified Full-Width Top Navigation Bar ── */}
-      <header className="h-11 min-w-0">{tabs}</header>
+      {/* ── Center Row 1: links, then uptime and age ── */}
+      <header className="@container/topbar h-11 min-w-0 flex gap-2.5">
+        {tabs}
+        {personalStats}
+      </header>
 
       {/* ── Right Rail (Rows 1–3, full height — mirrors Left) ─── */}
       <aside className="row-span-3 min-h-0 min-w-0">

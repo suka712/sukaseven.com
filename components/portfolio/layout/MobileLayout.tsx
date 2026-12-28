@@ -6,6 +6,7 @@ export type MobileTab = "home" | "browse" | "feed" | "info";
 
 interface MobileLayoutProps {
   tabs: React.ReactNode;
+  personalStats: React.ReactNode;
   central: React.ReactNode;
   leftFileTree: React.ReactNode;
   leftListening: React.ReactNode;
@@ -35,6 +36,7 @@ const NAV_ITEMS: {
 
 export function MobileLayout({
   tabs,
+  personalStats,
   central,
   leftFileTree,
   leftListening,
@@ -94,6 +96,7 @@ export function MobileLayout({
         return (
           <div className="flex flex-col gap-3 flex-1 min-h-0 overflow-y-auto scrollbar-panel mobile-scroll-container pb-2">
             <div className="shrink-0">{osStats}</div>
+            {personalStats}
             <div className="deck-tile shrink-0">
               <div className="overflow-hidden deck-inner">{rightWeather}</div>
             </div>

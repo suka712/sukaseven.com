@@ -3,6 +3,7 @@
 import { useState, useCallback } from "react";
 import { GridLayout } from "./GridLayout";
 import { TopTabs } from "../panels/top/TopTabs";
+import { PersonalStats } from "../panels/top/PersonalStats";
 import { LastActive } from "../panels/top/LastActive";
 import { Explorer } from "../panels/left/Explorer";
 import { Links } from "../panels/left/Links";
@@ -57,6 +58,7 @@ export const PortfolioLayout = () => {
     <GridLayout
       osStats={<OsStats />}
       tabs={<TopTabs />}
+      personalStats={<PersonalStats />}
       lastActive={<LastActive />}
       leftFileTree={<Explorer onFileSelect={handleFileSelect} activePath={activePath} />}
       leftDiff={<LastDiff />}
