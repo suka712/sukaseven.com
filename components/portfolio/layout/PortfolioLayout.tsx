@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { GridLayout } from "./GridLayout";
 import { TopTabs } from "../panels/top/TopTabs";
@@ -20,6 +20,7 @@ import { Login } from "../panels/right/Login";
 import { WeatherPanel } from "../panels/right/WeatherPanel";
 import { OsStats } from "../panels/top/OsStats";
 import { LastDiff } from "../panels/left/LastDiff";
+import { caseStudyFiles } from "@/content/explorerLinks";
 import type { MobileTab } from "./MobileLayout";
 
 type CollapsibleSection = "left" | "right";
@@ -28,16 +29,28 @@ type CollapsibleSection = "left" | "right";
 export const PortfolioLayout = ({ children }: { children: React.ReactNode }) => {
   const router = useRouter();
   const pathname = usePathname();
-  const caseStudy = pathname.startsWith("/work/") ? pathname.slice(1) : null;
+  const caseStudy = pathname.startsWith("/work/") ? pathname.replace("/work/", "") : null;
   const [startedOnCaseStudy] = useState(caseStudy !== null);
   const [activePath, setActivePath] = useState<string | null>("index");
+  const shownPath = caseStudy
+    ? (caseStudyFiles.find((f) => f.caseStudy === caseStudy)?.path ?? null)
+    : activePath;
   const [collapsedSections, setCollapsedSections] = useState<Set<CollapsibleSection>>(new Set());
   const [mobileTab, setMobileTab] = useState<MobileTab>("home");
 
+  useEffect(() => {
+    caseStudyFiles.forEach((f) => router.prefetch(`/work/${f.caseStudy}`));
+  }, [router]);
+
   const handleFileSelect = useCallback((path: string) => {
-    setActivePath(path);
     // Auto-switch to home tab on mobile so the user sees the content
     setMobileTab("home");
+    const file = caseStudyFiles.find((f) => f.path === path);
+    if (file) {
+      router.push(`/work/${file.caseStudy}`);
+      return;
+    }
+    setActivePath(path);
     if (caseStudy) router.push("/");
   }, [caseStudy, router]);
 
@@ -67,7 +80,7 @@ export const PortfolioLayout = ({ children }: { children: React.ReactNode }) => 
       tabs={<TopTabs />}
       personalStats={<PersonalStats />}
       lastActive={<LastActive />}
-      leftFileTree={<Explorer onFileSelect={handleFileSelect} activePath={caseStudy ?? activePath} />}
+      leftFileTree={<Explorer onFileSelect={handleFileSelect} activePath={shownPath} />}
       leftDiff={<LastDiff />}
       leftListening={<ListeningTo />}
       leftLinks={<Links />}

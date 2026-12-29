@@ -4,34 +4,13 @@ import { useEffect, useState } from "react";
 import { MDXRemote, type MDXRemoteSerializeResult } from "next-mdx-remote";
 import { serialize } from "next-mdx-remote/serialize";
 import { ArrowUpRight, Github } from "lucide-react";
+import { FileBar } from "./FileBar";
 import { MdxLink } from "./MdxLink";
 import type { ContentData } from "@/types/content";
-import type { FileNodeStatus } from "@/types/portfolio";
 
 interface CentralPanelProps {
   contentPath: string | null;
 }
-
-const statusConfig: Record<
-  FileNodeStatus,
-  { label: string; dot: string; badge: string }
-> = {
-  live: {
-    label: "LIVE",
-    dot: "bg-[#82b0f2] live-dot",
-    badge: "border-[#3a5e96]/70 bg-[#152440] text-[#b8d6ff]",
-  },
-  wip: {
-    label: "WIP",
-    dot: "bg-amber-400",
-    badge: "border-amber-500/35 bg-amber-500/10 text-amber-300",
-  },
-  archived: {
-    label: "ARCHIVED",
-    dot: "bg-[#7c88a3]",
-    badge: "border-[#364159] bg-[#141a26] text-[#909cb5]",
-  },
-};
 
 export function CentralPanel({ contentPath }: CentralPanelProps) {
   const [content, setContent] = useState<ContentData | null>(null);
@@ -91,10 +70,6 @@ export function CentralPanel({ contentPath }: CentralPanelProps) {
     );
   }
 
-  const status = content.frontmatter.status
-    ? statusConfig[content.frontmatter.status]
-    : null;
-
   return (
     <article className="h-full overflow-y-auto scrollbar-panel px-6 sm:px-10 lg:px-12 py-7 sm:py-9">
       <div
@@ -105,25 +80,7 @@ export function CentralPanel({ contentPath }: CentralPanelProps) {
       >
         {content.frontmatter.title && (
           <header className="pb-6 mb-6 border-b border-[#3a5c91]/35">
-            {/* CAD callout path + status indicator */}
-            <div className="flex items-center justify-between gap-4 mb-4">
-              <div className="flex items-center gap-1.5 min-w-0">
-                <span className="size-[5px] rounded-full bg-[#82b0f2] shrink-0" />
-                <span className="w-3 h-px bg-[#3b5e94] shrink-0" />
-                <span className="text-xs font-mono text-[#96b1d9] tracking-tight truncate">
-                  ~/{renderedPath || "index"}
-                </span>
-              </div>
-
-              {status && (
-                <div
-                  className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md border text-[10px] font-mono font-semibold tracking-wider shrink-0 ${status.badge}`}
-                >
-                  <span className={`size-1.5 rounded-full ${status.dot}`} />
-                  {status.label}
-                </div>
-              )}
-            </div>
+            <FileBar path={renderedPath || "index"} status={content.frontmatter.status} />
 
             {/* Editorial display heading */}
             <h1 className="text-2xl sm:text-[2rem] font-semibold text-[#f3f7ff] tracking-[-0.025em] leading-[1.15]">

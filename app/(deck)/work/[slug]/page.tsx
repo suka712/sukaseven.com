@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { MDXRemote } from "next-mdx-remote/rsc";
 import remarkGfm from "remark-gfm";
-import { ArrowUpRight, Github, X } from "lucide-react";
+import { ArrowUpRight, Github } from "lucide-react";
+import { FileBar } from "@/components/portfolio/panels/central/FileBar";
 import { MdxLink } from "@/components/portfolio/panels/central/MdxLink";
+import { caseStudyFiles } from "@/content/explorerLinks";
 import { getAllContentInCategory, getContentBySlug } from "@/lib/content";
 import { Measured } from "@/components/work/figures";
 import { AgentSequence, AuditChart, DecodedToken } from "@/components/work/katanaid";
@@ -49,23 +50,14 @@ export default async function CaseStudy({ params }: Props) {
   const { slug } = await params;
   const study = getContentBySlug(`work/${slug}`);
   if (!study) notFound();
-  const { title, description, project, facts, tech, url, github } = study.frontmatter;
+  const { title, description, status, project, facts, tech, url, github } = study.frontmatter;
+  const file = caseStudyFiles.find((f) => f.caseStudy === slug);
 
   return (
     <article className="@container/study h-full overflow-y-auto scrollbar-panel">
       <div className="deck-enter mx-auto max-w-[53rem] px-5 @min-[660px]/study:px-12 py-7 @min-[660px]/study:py-9">
         <header className="pb-7 mb-8 border-b border-[#3a5c91]/35">
-          <div className="flex items-center justify-between gap-4 mb-5">
-            <div className="flex items-center gap-1.5 min-w-0">
-              <span className="size-[5px] rounded-full bg-[#82b0f2] shrink-0" />
-              <span className="w-3 h-px bg-[#3b5e94] shrink-0" />
-              <span className="text-xs font-mono text-[#96b1d9] tracking-tight truncate">~/work/{slug}</span>
-            </div>
-            <Link href="/" className="keycap inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium shrink-0">
-              <X className="size-3.5" />
-              Close
-            </Link>
-          </div>
+          <FileBar path={file?.path ?? `work/${slug}`} status={status} />
 
           <p className="text-sm font-semibold text-[#93bcf7]">{project}</p>
           <h1 className="mt-2 text-[1.85rem] @min-[660px]/study:text-[2.5rem] font-semibold text-[#f3f7ff] tracking-[-0.03em] leading-[1.1] text-balance">

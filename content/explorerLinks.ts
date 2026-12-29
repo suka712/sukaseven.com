@@ -25,6 +25,7 @@ export const fileTree: FileNode[] = [
       {
         name: "KatanaID",
         path: "projects/KatanaID",
+        caseStudy: "katanaid",
         type: "file",
         status: "live",
         displayExtension: ".go",
@@ -32,6 +33,7 @@ export const fileTree: FileNode[] = [
       {
         name: "Caphene",
         path: "projects/Caphene",
+        caseStudy: "caphene",
         type: "file",
         status: "live",
         displayExtension: ".space",
@@ -39,6 +41,7 @@ export const fileTree: FileNode[] = [
       {
         name: "Retsu",
         path: "projects/Retsu",
+        caseStudy: "retsu",
         type: "file",
         status: "live",
         displayExtension: ".go",
@@ -102,6 +105,7 @@ export const fileTree: FileNode[] = [
       {
         name: "CCUResearch",
         path: "experience/CCUResearch",
+        caseStudy: "wanderscript",
         type: "file",
         status: "live",
         displayExtension: ".py",
@@ -116,6 +120,8 @@ export const fileTree: FileNode[] = [
     ],
   },
 ];
+
+export const caseStudyFiles = fileTree.flatMap((n) => n.children ?? []).filter((n) => n.caseStudy);
 
 export function getMockStats(): StatsData {
   const now = new Date();

@@ -6,6 +6,8 @@ export interface FileNode {
   type: "file" | "folder";
   status?: FileNodeStatus;
   displayExtension?: string;
+  /** Opens this case study, from content/work, in place of a file at `path`. */
+  caseStudy?: string;
   children?: FileNode[];
 }
 
