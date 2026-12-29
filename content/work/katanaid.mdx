@@ -56,7 +56,9 @@ SPIFFE also covers KatanaID's weakest point. On its own, a grant's secret is eno
 
 The API runs on a single small AWS server: three replicas behind nginx, with Redis for rate limits and fresh revocations. The database is hosted separately. A version without a single point of failure is written in Terraform too, at about $70 a month.
 
-A test on my laptop kills one replica and then Redis while the system is under load. In the recorded run, none of the 30,000 checks or 136 token round trips failed.
+A test on my laptop kills one replica and then Redis while the system is under load. In the recorded run, none of the 30,000 checks or 136 token round trips failed. Another rehearses a deploy: it ships one good build and one that won't start, also under load. All 900,300 requests were answered.
+
+On the live server, a real token went through its whole life on 24 December. It was issued, accepted, and refused by other tools. Then its grant was revoked. All three replicas had heard within 25 ms, and the 30 checks that followed all refused it.
 
 **What it costs:** if the server itself goes down, so does the API. Tools that check tokens locally can carry on, but no agent can get a new token until it's back.
 

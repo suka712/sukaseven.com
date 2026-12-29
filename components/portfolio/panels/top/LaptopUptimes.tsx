@@ -38,7 +38,7 @@ export function LaptopUptimes() {
   return (
     <ul
       aria-label="Laptop uptime"
-      title="How long each of my laptops has been on"
+      title="How long each of my machines has been on"
       className="flex items-center gap-2.5 whitespace-nowrap"
     >
       {laptops.map(({ name, uptimeSeconds }) => (

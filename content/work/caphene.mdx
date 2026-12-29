@@ -11,7 +11,7 @@ facts:
   - label: "With"
     value: "Anh D Tran, Vo Quang Chien and four other contributors"
   - label: "Status"
-    value: "Live for FPT University students in Ho Chi Minh City"
+    value: "Live in Ho Chi Minh City, with 300+ sign-ups from FPT University students"
 tech: ["Nuxt", "Express", "Socket.IO", "LiveKit", "PostgreSQL", "Redis", "Go", "Terraform", "AWS"]
 ---
 
@@ -21,16 +21,16 @@ A lecture hall is full of people who would get along. Two of them like the same 
 
 Caphene is for them. You fill in a profile with your major, your goals, your interests and how you like to study. It suggests people, and if you both say yes, you can talk.
 
-That part can take seconds. Two people who have matched still haven't met, and the rest of the app is about that gap.
+Matching takes seconds. But two people who have matched still haven't met. So the app leads with the thing that gets people into one place: a class.
 
 ## How it works
 
-1. **You get 15 suggestions a day.** Swipe yes or no on each.
-2. **A match opens a chat.** Messages arrive live, with a browser notification if you're elsewhere.
-3. **A class gives you a reason to meet.** Anyone can start one, invite friends with a link, chat as a group and plan study sessions.
-4. **A call is there when a room isn't.** Voice, video and screen sharing work one to one or in a class.
+1. **You start a class.** It can be for a course, an exam or a group project, and open to everyone or only to people with the link. Every class has its own group chat.
+2. **Your friends need only a name.** They open the link, sign in with Google or GitHub, type their name, and they're in. A full profile can wait until they want a study buddy.
+3. **You plan a session.** Pick a time and a topic, and the whole class sees it.
+4. **No group yet? You get 15 suggestions a day.** Swipe yes or no on each. When two people both say yes, a chat opens.
 
-There's also a directory of students who chose to make their profile public.
+There's also a directory of students who chose to make their profile public. Voice and video calls, for up to 12 people, are built on LiveKit.
 
 ## Decision: a daily batch
 
@@ -42,13 +42,15 @@ Two requests can arrive together, such as from two open tabs, and both try to cr
 
 ## Decision: rank people, but leave room for chance
 
-A small Go program prepares the next day's lists overnight. People in your classes count most, then shared goals and the same major, then your year, interests and study style. Someone who was active this week gets a boost, since they're more likely to answer.
+A small Go program prepares the lists at 6:30 each morning, half an hour before the new day starts. People in your classes count most, then shared goals and the same major, then your year, interests and study style. Someone who was active this week gets a boost, since they're more likely to answer.
 
 <BatchFigure />
 
 Two rules keep the ranking from closing in on itself. Every fifth suggestion is random, so you also meet someone unlike you. And a person who has already been shown to many others starts to rank lower, so the same few profiles don't fill everyone's list.
 
-**What it costs:** it's one more thing that can fail. If the lists aren't there in the morning, the app picks up to 15 people at random instead.
+The program doesn't keep its own schedule. [Retsu](/work/retsu), my job queue, tells it when to run. If a run fails, Retsu keeps trying for over two hours.
+
+**What it costs:** it's one more thing that can fail. If the lists still aren't there, the app picks up to 15 people at random instead.
 
 ## What broke
 

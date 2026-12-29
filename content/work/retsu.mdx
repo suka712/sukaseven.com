@@ -3,6 +3,7 @@ title: "I tried to make it lose a job"
 description: "A queue is only as good as the faults it survives."
 project: "Retsu"
 status: "live"
+url: "https://retsu.sukaseven.com"
 github: "https://github.com/suka712/retsu"
 facts:
   - label: "What it is"
@@ -29,6 +30,14 @@ Retsu runs on three machines that keep the same log. Adding a job, handing it to
 <CommitSequence />
 
 One machine leads. It says "accepted" only when two of the three have the entry on disk. So any one machine can die, and a survivor still has every job that was accepted.
+
+## What it does today
+
+My cluster is two laptops and a home server, and it has two regular jobs.
+
+**It checks the services on this site.** Every five minutes, one of the three machines gets the job of checking them all, and the results show on the [home page](/). In its first two days Retsu handed out 382 of these checks, and all 382 were finished. Sixteen times, the machine holding a check went quiet, and Retsu handed it out again.
+
+**It prepares [Caphene](/work/caphene)'s study buddy suggestions** every morning, on Caphene's own server.
 
 ## Decision: the state never reads a clock
 
@@ -95,6 +104,6 @@ The second was quieter. After one failed write, such as on a full disk, the log 
 - Every job is held in memory, on every machine.
 - More machines make it safer, not faster.
 - Power loss, disk corruption and clocks that jump haven't been tested.
-- If two of the three machines are down, it stops accepting jobs until one is back.
+- If two of the three machines are down, it stops accepting jobs until one is back. With laptops, that happens: on 27 December two were off or asleep at once, and the checks on this site paused for 15 minutes.
 - Priority is strict, so a constant stream of urgent jobs starves the rest.
 - The library that stores the log still calls itself experimental.
