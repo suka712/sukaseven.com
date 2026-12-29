@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useCallback, useEffect } from "react";
+import { startTransition, useState, useCallback, useEffect } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { GridLayout } from "./GridLayout";
 import { TopTabs } from "../panels/top/TopTabs";
@@ -43,13 +43,17 @@ export const PortfolioLayout = ({ children }: { children: React.ReactNode }) => 
   }, [router]);
 
   const handleFileSelect = useCallback((path: string) => {
-    // Auto-switch to home tab on mobile so the user sees the content
-    setMobileTab("home");
     const file = caseStudyFiles.find((f) => f.path === path);
     if (file) {
-      router.push(`/work/${file.caseStudy}`);
+      // Together, so a phone doesn't show the previous file while the study loads
+      startTransition(() => {
+        setMobileTab("home");
+        router.push(`/work/${file.caseStudy}`);
+      });
       return;
     }
+    // Auto-switch to home tab on mobile so the user sees the content
+    setMobileTab("home");
     setActivePath(path);
     if (caseStudy) router.push("/");
   }, [caseStudy, router]);
