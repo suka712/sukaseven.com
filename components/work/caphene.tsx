@@ -4,7 +4,7 @@ export function BatchFigure() {
   return (
     <Figure caption="One person's list for a day, in the order it's shown.">
       <ol
-        className="!m-0 !list-none !p-0 grid grid-cols-5 sm:grid-cols-[repeat(15,minmax(0,1fr))] gap-1.5"
+        className="!m-0 !list-none !p-0 grid grid-cols-5 @min-[660px]/study:grid-cols-[repeat(15,minmax(0,1fr))] gap-1.5"
         aria-label="Fifteen suggestions. Numbers 5, 10 and 15 are picked at random, the rest are ranked."
       >
         {Array.from({ length: 15 }, (_, i) => {

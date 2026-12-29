@@ -52,8 +52,8 @@ export function Sequence({
 
   return (
     <Figure caption={caption}>
-      {/* Phones are too narrow for the lanes, so they get the same steps as a list. */}
-      <ol className="work-steps sm:hidden">
+      {/* A narrow panel has no room for the lanes, so it gets the same steps as a list. */}
+      <ol className="work-steps @min-[660px]/study:hidden">
         {messages.map((m, i) => (
           <li key={i}>
             <span style={{ color: m.alert ? "#ee8d99" : "#93bcf7" }}>
@@ -63,7 +63,7 @@ export function Sequence({
           </li>
         ))}
       </ol>
-      <div className="hidden sm:block">
+      <div className="hidden @min-[660px]/study:block">
         <svg viewBox={`0 0 660 ${bottom + 8}`} className="block w-full" role="img" aria-label={alt}>
           <defs>
             {[BLUE, RED].map((color, i) => (

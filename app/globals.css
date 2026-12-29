@@ -820,7 +820,7 @@
   font-size: 0.9375rem;
 }
 
-@media (max-width: 639px) {
+@container study (max-width: 659.98px) {
   .work-figure {
     padding: 1rem;
   }

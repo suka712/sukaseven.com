@@ -16,6 +16,8 @@ interface GridLayoutProps {
   leftListening: React.ReactNode;
   leftLinks: React.ReactNode;
   central: React.ReactNode;
+  /** Skips the main panel's wait in the intro, for visitors who came to read one page. */
+  showCentralFirst: boolean;
   rightLogin: React.ReactNode;
   rightTaskBoard: React.ReactNode;
   rightWeather: React.ReactNode;
@@ -81,6 +83,7 @@ export const GridLayout = ({
   leftListening,
   leftLinks,
   central,
+  showCentralFirst,
   rightLogin,
   rightTaskBoard,
   rightWeather,
@@ -338,7 +341,7 @@ export const GridLayout = ({
       {/* ── Center Row 2: Katana Anodized Hero Plate ───────────── */}
       <main
         className="deck-tile-katana card-enter min-h-0 min-w-0"
-        style={{ animationDelay: "5000ms" }}
+        style={{ animationDelay: showCentralFirst ? "0ms" : "5000ms" }}
       >
         <div className="overflow-hidden h-full deck-inner">{central}</div>
       </main>

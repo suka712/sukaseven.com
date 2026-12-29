@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useCallback } from "react";
+import { usePathname, useRouter } from "next/navigation";
 import { GridLayout } from "./GridLayout";
 import { TopTabs } from "../panels/top/TopTabs";
 import { PersonalStats } from "../panels/top/PersonalStats";
@@ -23,7 +24,12 @@ import type { MobileTab } from "./MobileLayout";
 
 type CollapsibleSection = "left" | "right";
 
-export const PortfolioLayout = () => {
+/** `children` is the open case study, or nothing on the home page. */
+export const PortfolioLayout = ({ children }: { children: React.ReactNode }) => {
+  const router = useRouter();
+  const pathname = usePathname();
+  const caseStudy = pathname.startsWith("/work/") ? pathname.slice(1) : null;
+  const [startedOnCaseStudy] = useState(caseStudy !== null);
   const [activePath, setActivePath] = useState<string | null>("index");
   const [collapsedSections, setCollapsedSections] = useState<Set<CollapsibleSection>>(new Set());
   const [mobileTab, setMobileTab] = useState<MobileTab>("home");
@@ -32,7 +38,8 @@ export const PortfolioLayout = () => {
     setActivePath(path);
     // Auto-switch to home tab on mobile so the user sees the content
     setMobileTab("home");
-  }, []);
+    if (caseStudy) router.push("/");
+  }, [caseStudy, router]);
 
   const handlePing = () => {
     // Mock ping - would POST to backend in production
@@ -60,11 +67,20 @@ export const PortfolioLayout = () => {
       tabs={<TopTabs />}
       personalStats={<PersonalStats />}
       lastActive={<LastActive />}
-      leftFileTree={<Explorer onFileSelect={handleFileSelect} activePath={activePath} />}
+      leftFileTree={<Explorer onFileSelect={handleFileSelect} activePath={caseStudy ?? activePath} />}
       leftDiff={<LastDiff />}
       leftListening={<ListeningTo />}
       leftLinks={<Links />}
-      central={<CentralPanel contentPath={activePath} />}
+      central={
+        <>
+          {/* Hidden, not removed, so going back finds the file where it was left. */}
+          <div className="h-full" hidden={caseStudy !== null}>
+            <CentralPanel contentPath={activePath} />
+          </div>
+          {caseStudy && children}
+        </>
+      }
+      showCentralFirst={startedOnCaseStudy}
       rightLogin={<Login />}
       rightTaskBoard={<ActivityFeed />}
       rightWeather={<WeatherPanel />}

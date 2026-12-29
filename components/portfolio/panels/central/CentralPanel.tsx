@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { MDXRemote, type MDXRemoteSerializeResult } from "next-mdx-remote";
 import { serialize } from "next-mdx-remote/serialize";
 import { ArrowUpRight, Github } from "lucide-react";
+import { MdxLink } from "./MdxLink";
 import type { ContentData } from "@/types/content";
 import type { FileNodeStatus } from "@/types/portfolio";
 
@@ -186,7 +187,7 @@ export function CentralPanel({ contentPath }: CentralPanelProps) {
         )}
 
         <div className="prose-custom pb-6">
-          <MDXRemote {...mdxSource} />
+          <MDXRemote {...mdxSource} components={{ a: MdxLink }} />
         </div>
       </div>
     </article>
